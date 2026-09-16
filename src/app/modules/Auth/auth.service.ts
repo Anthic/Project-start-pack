@@ -10,6 +10,8 @@ import ApiError from "../../../errors/ApiErrors";
 import { jwtHelpers } from "../../../utils/jwtHelpers";
 import { comparePassword, hashPassword } from "../../../utils/passwordHelpers";
 import { AuthRepository } from "./auth.repository";
+import { hashToken } from "../../../utils/tokenHelpers";
+import logger from "../../../utils/logger";
 
 // ── HELPERS ───────────────────────────────────────────────────
 
@@ -42,7 +44,7 @@ const deleteOTPFromRedis = async (email: string): Promise<void> => {
 
 // ── AUTH SERVICES ─────────────────────────────────────────────
 
-const verifyUserByOTP = async (email: string, otp: string) => {
+const verifyUserByOTP = async (email: string, otp: string,meta?: { ip?: string; userAgent?: string }) => {
   const user = await AuthRepository.findUserByEmail(email);
 
   if (!user) {
@@ -76,34 +78,70 @@ const verifyUserByOTP = async (email: string, otp: string) => {
     config.jwt.refresh_token_expires_in as string
   );
 
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000); 
+const hashedToken = hashToken(refreshToken)
+const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
   await AuthRepository.createSession({
     userId: user.id,
-    refreshToken,
+    hashedToken,
     expiresAt,
+    ipAddress: meta?.ip,
+    userAgent: meta?.userAgent,
+  });
+
+  await AuthRepository.createAuditLog({
+    userId: user.id,
+    action: "USER_VERIFIED_AND_LOGGED_IN",
+    ipAddress: meta?.ip,
+    userAgent: meta?.userAgent,
   });
 
   return { accessToken, refreshToken };
 };
 
-const refreshToken = async (token: string) => {
-  const decodedToken = jwtHelpers.verifyToken(
-    token,
-    config.jwt.refresh_token_secret as Secret
-  );
-
-  if (!decodedToken) {
-    throw new ApiError(httpStatus.UNAUTHORIZED, "Invalid token");
+const refreshToken = async (
+  token: string,
+  meta?: { ip?: string; userAgent?: string }
+) => {
+  let decodedToken: any;
+  try {
+    decodedToken = jwtHelpers.verifyToken(
+      token,
+      config.jwt.refresh_token_secret as Secret
+    );
+  } catch (err) {
+    throw new ApiError(httpStatus.UNAUTHORIZED, "Invalid or expired token.");
   }
 
-  
-  const session = await AuthRepository.findSessionByRefreshToken(token);
+  if (!decodedToken?.id) {
+    throw new ApiError(httpStatus.UNAUTHORIZED, "Invalid token payload.");
+  }
 
+  const hashedToken = hashToken(token);
+  const session = await AuthRepository.findSessionByHashedToken(hashedToken);
+
+  // ⚠️ REUSE DETECTION: Token is valid JWT but session not found in DB
+  // This means the token was already rotated and used previously (potential theft/replay attack)!
   if (!session) {
-    throw new ApiError(httpStatus.UNAUTHORIZED, "Session not found or expired");
+    logger.warn(`Security Alert: Refresh token reuse detected for user ${decodedToken.id}`);
+    
+    // Nuclear option: Invalidate ALL active sessions for this user
+    await AuthRepository.deleteAllUserSessions(decodedToken.id);
+
+    await AuthRepository.createAuditLog({
+      userId: decodedToken.id,
+      action: "TOKEN_REUSE_DETECTED",
+      ipAddress: meta?.ip,
+      userAgent: meta?.userAgent,
+      details: "A revoked or rotated refresh token was used. All active sessions invalidated.",
+    });
+
+    throw new ApiError(
+      httpStatus.UNAUTHORIZED,
+      "Security alert: Token reuse detected. Please login again."
+    );
   }
 
- 
+  // Check session expiration
   if (session.expiresAt < new Date()) {
     await AuthRepository.deleteSession(session.id);
     throw new ApiError(httpStatus.UNAUTHORIZED, "Session expired. Please login again.");
@@ -111,16 +149,37 @@ const refreshToken = async (token: string) => {
 
   const { user } = session;
 
-  const accessToken = jwtHelpers.generateToken(
+  // Generate NEW Access Token AND NEW Refresh Token (Rotation)
+  const newAccessToken = jwtHelpers.generateToken(
     { id: user.id, email: user.email, role: user.role },
     config.jwt.jwt_secret as Secret,
     config.jwt.expires_in as string
   );
 
-  return { accessToken };
+  const newRefreshToken = jwtHelpers.generateToken(
+    { id: user.id, email: user.email, role: user.role },
+    config.jwt.refresh_token_secret as Secret,
+    config.jwt.refresh_token_expires_in as string
+  );
+
+  const newHashedToken = hashToken(newRefreshToken);
+  const newExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+  // Update session with new hashed token
+  await AuthRepository.updateSessionToken(session.id, newHashedToken, newExpiresAt);
+
+  return {
+    accessToken: newAccessToken,
+    refreshToken: newRefreshToken,
+  };
 };
 
-const loginUser = async (email: string, password: string) => {
+
+const loginUser = async (
+  email: string,
+  password: string,
+  meta?: { ip?: string; userAgent?: string }
+) => {
   const userData = await AuthRepository.findUserByEmail(email);
 
   if (!userData) {
@@ -137,17 +196,19 @@ const loginUser = async (email: string, password: string) => {
 
   const isCorrectPassword = await comparePassword(password, userData.password);
 
-  if (!isCorrectPassword) {
+   if (!isCorrectPassword) {
+    await AuthRepository.createAuditLog({
+      userId: userData.id,
+      action: "LOGIN_FAILED_INVALID_PASSWORD",
+      ipAddress: meta?.ip,
+      userAgent: meta?.userAgent,
+    });
     throw new ApiError(httpStatus.UNAUTHORIZED, "Invalid email or password.");
   }
 
-
   if (userData.isVerified === false) {
     const randomOtp = generateSecureOTP();
-
-
     await storeOTPInRedis(userData.email, randomOtp);
-
 
     await emailQueue.add("send-otp", {
       subject: "Verify Your Account",
@@ -173,12 +234,21 @@ const loginUser = async (email: string, password: string) => {
     config.jwt.refresh_token_expires_in as string
   );
 
-
+  const hashedToken = hashToken(refreshToken);
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
   await AuthRepository.createSession({
     userId: userData.id,
-    refreshToken,
+    hashedToken,
     expiresAt,
+    ipAddress: meta?.ip,
+    userAgent: meta?.userAgent,
+  });
+
+  await AuthRepository.createAuditLog({
+    userId: userData.id,
+    action: "LOGIN_SUCCESS",
+    ipAddress: meta?.ip,
+    userAgent: meta?.userAgent,
   });
 
   return {
@@ -201,7 +271,7 @@ const getMyProfile = async (email: string) => {
   return userProfile;
 };
 
-const forgetPassword = async (email: string) => {
+const forgetPassword = async (email: string,meta?: { ip?: string; userAgent?: string }) => {
   const user = await AuthRepository.findUserByEmail(email);
 
   if (!user) return;
@@ -217,38 +287,102 @@ const forgetPassword = async (email: string) => {
     to: user.email,
     html: otpEmail(randomOtp),
   });
+    await AuthRepository.createAuditLog({
+    userId: user.id,
+    action: "PASSWORD_RESET_REQUESTED",
+    ipAddress: meta?.ip,
+    userAgent: meta?.userAgent,
+  });
 };
 
-const resetPassword = async (email: string, password: string) => {
-  const user = await AuthRepository.findUserByEmail(email);
+const resetPassword = async (
+  payload: { email: string; otp: string; password: string },
+  meta?: { ip?: string; userAgent?: string }
+) => {
+  const user = await AuthRepository.findUserByEmail(payload.email);
 
   if (!user) {
-    throw new ApiError(httpStatus.NOT_FOUND, "User not found");
+    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP or email.");
   }
 
-  if (password.length < 8) {
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      "Password must be at least 8 characters"
-    );
+  const storedOTP = await getOTPFromRedis(payload.email);
+
+  if (!storedOTP) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "OTP has expired.");
   }
 
-  const hashedPassword = await hashPassword(password);
+  if (!isOTPValid(payload.otp, storedOTP)) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP or email.");
+  }
 
+  const hashedPassword = await hashPassword(payload.password);
+
+  // Update password, delete OTP, and invalidate ALL active sessions
+  await Promise.all([
+    AuthRepository.updateUserPassword(user.id, hashedPassword),
+    deleteOTPFromRedis(payload.email),
+    AuthRepository.deleteAllUserSessions(user.id),
+  ]);
+
+  await AuthRepository.createAuditLog({
+    userId: user.id,
+    action: "PASSWORD_RESET_COMPLETED",
+    ipAddress: meta?.ip,
+    userAgent: meta?.userAgent,
+    details: "All active sessions revoked following password reset.",
+  });
+};
+
+const changePassword = async (
+  userId: string,
+  payload: { oldPassword: string; newPassword: string },
+  meta?: { ip?: string; userAgent?: string }
+) => {
+  const user = await AuthRepository.findUserById(userId);
+
+  if (!user || !user.password) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found.");
+  }
+
+  const isPasswordMatch = await comparePassword(payload.oldPassword, user.password);
+
+  if (!isPasswordMatch) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Incorrect old password.");
+  }
+
+  const hashedPassword = await hashPassword(payload.newPassword);
 
   await Promise.all([
     AuthRepository.updateUserPassword(user.id, hashedPassword),
     AuthRepository.deleteAllUserSessions(user.id),
   ]);
+
+  await AuthRepository.createAuditLog({
+    userId: user.id,
+    action: "PASSWORD_CHANGED",
+    ipAddress: meta?.ip,
+    userAgent: meta?.userAgent,
+  });
 };
-
-const logOutUser = async (userId: string, refreshToken: string) => {
-
-  const session = await AuthRepository.findSessionByRefreshToken(refreshToken);
-
-  if (session) {
-    await AuthRepository.deleteSession(session.id);
+const logOutUser = async (
+  userId: string,
+  refreshTokenString: string,
+  meta?: { ip?: string; userAgent?: string }
+) => {
+  if (refreshTokenString) {
+    const hashedToken = hashToken(refreshTokenString);
+    const session = await AuthRepository.findSessionByHashedToken(hashedToken);
+    if (session) {
+      await AuthRepository.deleteSession(session.id);
+    }
   }
+
+  await AuthRepository.createAuditLog({
+    userId,
+    action: "LOGOUT",
+    ipAddress: meta?.ip,
+    userAgent: meta?.userAgent,
+  });
 };
 
 export const AuthServices = {
@@ -259,4 +393,5 @@ export const AuthServices = {
   getMyProfile,
   forgetPassword,
   resetPassword,
+  changePassword
 };

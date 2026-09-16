@@ -65,11 +65,11 @@ const updateUserPassword = (userId: string, hashedPassword: string) => {
   });
 };
 
-// ── SESSION QUERIES ───────────────────────────────────────────
+// ── SESSION QUERIES (HASHED TOKEN)───────────────────────────────────────────
 
 const createSession = (data: {
   userId: string;
-  refreshToken: string;
+  hashedToken: string;
   expiresAt: Date;
   userAgent?: string;
   ipAddress?: string;
@@ -77,9 +77,9 @@ const createSession = (data: {
   return prisma.session.create({ data });
 };
 
-const findSessionByRefreshToken = (refreshToken: string) => {
+const findSessionByHashedToken = (hashedToken: string) => {
   return prisma.session.findUnique({
-    where: { refreshToken },
+    where: { hashedToken },
     include: { user: true }, 
   });
 };
@@ -96,10 +96,28 @@ const deleteAllUserSessions = (userId: string) => {
   });
 };
 
-const updateSessionToken = (sessionId: string, newRefreshToken: string) => {
+const updateSessionToken = (sessionId: string, newHashedToken: string, newExpiresAt: Date) => {
   return prisma.session.update({
     where: { id: sessionId },
-    data: { refreshToken: newRefreshToken },
+    data: { 
+      hashedToken: newHashedToken,
+      expiresAt: newExpiresAt,
+     },
+  });
+};
+
+
+
+const createAuditLog = async (data: {
+  userId?: string;
+  action: string;
+  ipAddress?: string;
+  userAgent?: string;
+  details?: string;
+}) => {
+  // Transaction ছাড়া সরাসরি insert করতে পারি
+  return prisma.auditLog.create({
+    data,
   });
 };
 
@@ -113,8 +131,11 @@ export const AuthRepository = {
   updateUserPassword,
   // Session
   createSession,
-  findSessionByRefreshToken,
+  findSessionByHashedToken,
+  findSessionByRefreshToken: findSessionByHashedToken,
   deleteSession,
   deleteAllUserSessions,
   updateSessionToken,
+  //audit
+  createAuditLog
 };

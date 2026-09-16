@@ -1,13 +1,14 @@
 import { UserRole } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import prisma from "../../shared/prisma";
+import config from "../../config";
 
 export const initiateSuperAdmin = async () => {
   const payload = {
     firstName: "Super",
     lastName: "Admin",
-    email: "superadmin@yopmail.com",
-    password: "12345678",
+    email: config.super_admin.email,
+    password: config.super_admin.password,
     role: UserRole.ADMIN,
     isVerified: true,
   };

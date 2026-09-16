@@ -19,7 +19,6 @@ const forgetPasswordValidationSchema = z.object({
   }),
 });
 
-
 const verifyOTPValidationSchema = z.object({
   body: z.object({
     email: z
@@ -32,18 +31,20 @@ const verifyOTPValidationSchema = z.object({
   }),
 });
 
-
 const resetPasswordValidationSchema = z.object({
   body: z.object({
     email: z
       .string({ required_error: "Email is required" })
       .email("Please provide a valid email address"),
+    otp: z
+      .string({ required_error: "OTP is required" })
+      .length(6, "OTP must be exactly 6 digits")
+      .regex(/^\d+$/, "OTP must contain only digits"),
     password: z
       .string({ required_error: "New password is required" })
       .min(8, "Password must be at least 8 characters"),
   }),
 });
-
 
 const changePasswordValidationSchema = z.object({
   body: z.object({

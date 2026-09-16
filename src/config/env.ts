@@ -32,6 +32,13 @@ const EnvSchema = z.object({
   FRONTEND_URL: z.string().url().default("http://localhost:3000"),
   BACKEND_IMAGE_URL: z.string().optional(),
   RESET_PASS_LINK: z.string().optional(),
+
+  // Super Admin Credentials
+  SUPER_ADMIN_EMAIL: z.string().email().default("superadmin@yopmail.com"),
+  SUPER_ADMIN_PASSWORD: z.string().min(8, "SUPER_ADMIN_PASSWORD must be at least 8 characters").default("12345678"),
+
+   // Sentry (Production Error Tracking)
+  SENTRY_DSN: z.string().url().optional().or(z.literal(""))
 });
 
 

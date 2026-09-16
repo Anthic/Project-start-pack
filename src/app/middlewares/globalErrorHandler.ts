@@ -8,6 +8,7 @@ import handleClientError from "../../errors/handleClientError";
 import handleValidationError from "../../errors/handleValidationError";
 import handleZodError from "../../errors/handleZodError";
 import { IGenericErrorMessage } from "../../interfaces/error";
+import * as Sentry from "@sentry/node";
 
 const GlobalErrorHandler = (
   error: any,
@@ -219,6 +220,18 @@ const GlobalErrorHandler = (
         message: "An unexpected error occurred!",
       },
     ];
+  }
+
+  // Capture unhandled 500 Internal Server Errors in Sentry
+  if (statusCode === httpStatus.INTERNAL_SERVER_ERROR) {
+    Sentry.captureException(error, {
+      extra: {
+        path: req.originalUrl,
+        method: req.method,
+        ip: req.ip,
+        requestId: (req as any).requestId,
+      },
+    });
   }
 
   res.status(statusCode).json({

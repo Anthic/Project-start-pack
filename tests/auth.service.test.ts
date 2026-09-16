@@ -10,8 +10,16 @@ vi.mock("../src/app/modules/Auth/auth.repository", () => ({
     findUserByEmail: vi.fn(),
     findUserById: vi.fn(),
     findUserProfileByEmail: vi.fn(),
-    createSession: vi.fn(),
+    updateUserOTP: vi.fn(),
     verifyUser: vi.fn(),
+    updateUserPassword: vi.fn(),
+    createSession: vi.fn(),
+    findSessionByHashedToken: vi.fn(),
+    findSessionByRefreshToken: vi.fn(),
+    deleteSession: vi.fn(),
+    deleteAllUserSessions: vi.fn(),
+    updateSessionToken: vi.fn(),
+    createAuditLog: vi.fn(),
   },
 }));
 

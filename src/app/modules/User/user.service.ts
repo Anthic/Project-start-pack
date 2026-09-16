@@ -11,6 +11,7 @@ import prisma from "../../../shared/prisma";
 import { jwtHelpers } from "../../../utils/jwtHelpers";
 import { paginationHelpers } from "../../../utils/paginationHelper";
 import { hashPassword } from "../../../utils/passwordHelpers";
+import { hashToken } from "../../../utils/tokenHelpers";
 import { TSocialUser, TUser } from "./user.interface";
 import * as crypto from "crypto";
 
@@ -122,7 +123,7 @@ const createSocialUser = async (payload: TSocialUser) => {
     await prisma.session.create({
       data: {
         userId: isUser.id,
-        refreshToken,
+        hashedToken: hashToken(refreshToken),
         expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       },
     });
@@ -194,7 +195,7 @@ const createSocialUser = async (payload: TSocialUser) => {
   await prisma.session.create({
     data: {
       userId: user.id,
-      refreshToken,
+      hashedToken: hashToken(refreshToken),
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     },
   });

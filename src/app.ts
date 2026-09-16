@@ -14,8 +14,11 @@ import prisma from "./shared/prisma";
 import swaggerUi from "swagger-ui-express";
 import { swaggerDocs } from "./config/swagger";
 import { requestIdMiddleware } from "./app/middlewares/requestId";
-
+import { initSentry } from "./utils/sentry";
 const app: Application = express();
+
+// Initialize Sentry error tracking early
+initSentry();
 
 const allowedOrigins = process.env.ALLOWED_ORIGINS
   ? process.env.ALLOWED_ORIGINS.split(",")

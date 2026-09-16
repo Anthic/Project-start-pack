@@ -5,108 +5,158 @@ import catchAsync from "../../../shared/catchAsync";
 import sendResponse from "../../../shared/sendResponse";
 import { AuthServices } from "./auth.service";
 
+const getClientMeta = (req: Request) => ({
+  ip: req.ip || (req.headers["x-forwarded-for"] as string) || req.socket.remoteAddress,
+  userAgent: req.headers["user-agent"],
+});
+
+const loginUser = catchAsync(async (req: Request, res: Response) => {
+  const { email, password } = req.body;
+  const meta = getClientMeta(req);
+  const result = await AuthServices.loginUser(email, password, meta);
+
+  if (result?.data?.refreshToken) {
+    res.cookie("token", result.data.refreshToken, {
+      secure: config.env === "production",
+      httpOnly: true,
+      sameSite: config.env === "production" ? "strict" : "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+  }
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: result.message,
+    data: {
+      accessToken: result.data?.accessToken,
+    },
+  });
+});
+
 const verifyUserByOTP = catchAsync(async (req: Request, res: Response) => {
   const { email, otp } = req.body;
+  const meta = getClientMeta(req);
+  const result = await AuthServices.verifyUserByOTP(email, otp, meta);
 
-  const result = await AuthServices.verifyUserByOTP(email, otp);
-
-  res.cookie("token", result.accessToken, {
+  res.cookie("token", result.refreshToken, {
     secure: config.env === "production",
     httpOnly: true,
     sameSite: config.env === "production" ? "strict" : "lax",
-    maxAge: 1000 * 60 * 60 * 24 * 7,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
-    message: "User verified successfully",
-    data: {accesstoken : result.accessToken},
+    message: "OTP verified successfully",
+    data: {
+      accessToken: result.accessToken,
+    },
   });
 });
 
 const refreshToken = catchAsync(async (req: Request, res: Response) => {
-  const refreshToken = req.headers.authorization;
+  const token =
+    req.cookies?.token || (req.headers["x-refresh-token"] as string);
 
-  const result = await AuthServices.refreshToken(refreshToken as string);
-  res.cookie("token", result.accessToken, {
+  if (!token) {
+    return sendResponse(res, {
+      statusCode: httpStatus.UNAUTHORIZED,
+      success: false,
+      message: "Refresh token is missing",
+      data: null,
+    });
+  }
+
+  const meta = getClientMeta(req);
+  const result = await AuthServices.refreshToken(token, meta);
+
+  // Set new rotated refresh token in HTTP-only cookie
+  res.cookie("token", result.refreshToken, {
     secure: config.env === "production",
     httpOnly: true,
     sameSite: config.env === "production" ? "strict" : "lax",
-    maxAge: 1000 * 60 * 60 * 24 * 7,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
   });
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "Token refreshed successfully",
-    data: { accessToken: result.accessToken },
+    data: {
+      accessToken: result.accessToken,
+    },
   });
 });
 
-const loginUser = catchAsync(async (req: Request, res: Response) => {
-  const { email, password } = req.body;
-
-  const result = await AuthServices.loginUser(email, password);
-
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: result.message,
-    data: result.data,
-  });
-});
-
-// get user profile
 const getMyProfile = catchAsync(async (req: Request, res: Response) => {
   const user = req.user;
-
   const result = await AuthServices.getMyProfile(user?.email);
+
   sendResponse(res, {
-    success: true,
     statusCode: httpStatus.OK,
-    message: "User profile retrieved successfully",
+    success: true,
+    message: "Profile retrieved successfully",
     data: result,
   });
 });
 
 const forgetPassword = catchAsync(async (req: Request, res: Response) => {
   const { email } = req.body;
+  const meta = getClientMeta(req);
+  await AuthServices.forgetPassword(email, meta);
 
-  await AuthServices.forgetPassword(email);
   sendResponse(res, {
-    success: true,
     statusCode: httpStatus.OK,
-    message: "Forget password OTP sent successfully",
+    success: true,
+    message: "If the email is registered, an OTP has been sent.",
     data: null,
   });
 });
 
 const resetPassword = catchAsync(async (req: Request, res: Response) => {
-  const { password } = req.body;
-  const user = req.user;
+  const { email, otp, password } = req.body;
+  const meta = getClientMeta(req);
 
-  await AuthServices.resetPassword(user?.email, password);
+  await AuthServices.resetPassword({ email, otp, password }, meta);
 
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
-    message: "Password reset successfully",
+    message: "Password reset successfully. Please login with your new password.",
+    data: null,
+  });
+});
+
+const changePassword = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user?.id;
+  const meta = getClientMeta(req);
+
+  await AuthServices.changePassword(userId, req.body, meta);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Password changed successfully. Please login again.",
     data: null,
   });
 });
 
 const logOutUser = catchAsync(async (req: Request, res: Response) => {
   const userId = req.user?.id;
-  
   const refreshToken =
-    req.cookies?.token || req.headers["x-refresh-token"] as string;
-  await AuthServices.logOutUser(userId, refreshToken);
+    req.cookies?.token || (req.headers["x-refresh-token"] as string);
+  const meta = getClientMeta(req);
+
+  await AuthServices.logOutUser(userId, refreshToken, meta);
+
   res.clearCookie("token", {
     secure: config.env === "production",
     httpOnly: true,
     sameSite: config.env === "production" ? "strict" : "lax",
   });
+
   sendResponse(res, {
     success: true,
     statusCode: httpStatus.OK,
@@ -116,11 +166,12 @@ const logOutUser = catchAsync(async (req: Request, res: Response) => {
 });
 
 export const AuthController = {
+  loginUser,
   verifyUserByOTP,
   refreshToken,
-  loginUser,
   getMyProfile,
   forgetPassword,
   resetPassword,
+  changePassword,
   logOutUser,
 };

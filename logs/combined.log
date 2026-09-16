@@ -7,3 +7,71 @@
 2026-09-15 14:21:06 [32minfo[39m: Server is running on port 8000
 2026-09-15 14:21:06 [32minfo[39m: Email worker started
 2026-09-15 14:42:08 [33mwarn[39m: SIGINT received. Starting graceful shutdown...
+2026-09-16 12:05:11 [32minfo[39m: [55d27d44-36e1-499f-add1-ea5a2f385cb0] Incoming request: POST /api/v1/auth/login
+2026-09-16 12:05:11 [32minfo[39m: [0f9f697e-b52c-4912-96ca-6fb14debad2f] Incoming request: POST /api/v1/auth/login
+2026-09-16 12:05:11 [32minfo[39m: [c3edc005-763a-4bfd-932e-61426b188bb4] Incoming request: POST /api/v1/auth/verify-otp
+2026-09-16 12:05:11 [32minfo[39m: [26a6476f-de76-425c-a385-01d650006a53] Incoming request: POST /api/v1/auth/verify-otp
+2026-09-16 12:05:11 [32minfo[39m: [a6745d81-fb8f-4a1a-bad5-a312935e4bf0] Incoming request: POST /api/v1/auth/forgot-password
+2026-09-16 12:05:11 [32minfo[39m: [1c13dddc-5f6f-4db3-8940-1147e0edc683] Incoming request: POST /api/v1/auth/forgot-password
+2026-09-16 12:05:11 [32minfo[39m: [d3db528f-d45a-4f38-9ed4-41395c017429] Incoming request: POST /api/v1/auth/reset-password
+2026-09-16 12:05:11 [32minfo[39m: [6b741527-c7d5-46ae-9d3a-c1cfdf56c6b1] Incoming request: POST /api/v1/auth/reset-password
+2026-09-16 12:05:11 [32minfo[39m: [bbdc05d5-1612-4da0-8967-7f628fe98421] Incoming request: POST /api/v1/auth/refresh-token
+2026-09-16 12:05:11 [32minfo[39m: [cdb47e2f-fb9e-4a66-a72e-df2e97ff077d] Incoming request: POST /api/v1/auth/refresh-token
+2026-09-16 12:05:11 [32minfo[39m: [d9c96bf9-b3d3-455a-9540-68ef89a76bf4] Incoming request: GET /api/v1/auth/me
+2026-09-16 12:05:11 [32minfo[39m: [c82c3be0-1e65-48fb-9076-778950d1ba64] Incoming request: GET /api/v1/auth/me
+2026-09-16 12:05:11 [32minfo[39m: [31aa7380-2aec-47f3-8129-6c74b3a00eaf] Incoming request: POST /api/v1/auth/change-password
+2026-09-16 12:05:11 [32minfo[39m: [6d7731af-14d9-478c-81e6-2e5380e09bcb] Incoming request: POST /api/v1/auth/change-password
+2026-09-16 12:05:11 [32minfo[39m: [1f326424-c2a9-4ef2-816b-f07ddaaac0bc] Incoming request: POST /api/v1/auth/logout
+2026-09-16 12:05:11 [32minfo[39m: [ef2e688e-0f50-4654-9075-ace3d9fffe53] Incoming request: POST /api/v1/auth/logout
+2026-09-16 12:09:01 [32minfo[39m: [6a582aca-eac3-48c9-89b8-83bd81f0ef17] Incoming request: POST /api/v1/auth/login
+2026-09-16 12:09:01 [32minfo[39m: [2c1ea7c0-55a9-4537-9b9d-06c53edd2a65] Incoming request: POST /api/v1/auth/login
+2026-09-16 12:09:01 [32minfo[39m: [1ac385e5-6ea8-4c6d-8654-006bad3ac925] Incoming request: POST /api/v1/auth/verify-otp
+2026-09-16 12:09:01 [32minfo[39m: [d6b86652-2795-497c-ab6a-561ab8e01c2f] Incoming request: POST /api/v1/auth/verify-otp
+2026-09-16 12:09:01 [32minfo[39m: [fc556f36-13a3-45ec-a528-619cc96dc6e8] Incoming request: POST /api/v1/auth/forgot-password
+2026-09-16 12:09:01 [32minfo[39m: [95ee8cd5-c592-48a6-a398-2d53aa413722] Incoming request: POST /api/v1/auth/forgot-password
+2026-09-16 12:09:01 [32minfo[39m: [3788eff2-53fd-471f-83b8-26aecd781677] Incoming request: POST /api/v1/auth/reset-password
+2026-09-16 12:09:01 [32minfo[39m: [2c4a6718-ce3c-4d7a-8a99-3c8780e6c0b6] Incoming request: POST /api/v1/auth/reset-password
+2026-09-16 12:09:01 [32minfo[39m: [a1264cd5-6e50-4a58-adf3-ba79a6370a6b] Incoming request: POST /api/v1/auth/refresh-token
+2026-09-16 12:09:01 [32minfo[39m: [9606c469-55f7-4dbd-9698-371b1317c7c2] Incoming request: POST /api/v1/auth/refresh-token
+2026-09-16 12:09:01 [32minfo[39m: [0735984e-abd3-465c-bb03-01e056d0d53f] Incoming request: GET /api/v1/auth/me
+2026-09-16 12:09:01 [32minfo[39m: [95a4143a-be47-4a35-acfd-3c996173d3a1] Incoming request: GET /api/v1/auth/me
+2026-09-16 12:09:01 [32minfo[39m: [bf015782-3546-4722-8521-8ca965b97cbb] Incoming request: POST /api/v1/auth/change-password
+2026-09-16 12:09:01 [32minfo[39m: [989499bd-aed0-4340-8dc4-4c9ebc255aea] Incoming request: POST /api/v1/auth/change-password
+2026-09-16 12:09:01 [32minfo[39m: [d298d670-2682-4bb5-a058-07eed7a80ec1] Incoming request: POST /api/v1/auth/logout
+2026-09-16 12:09:01 [32minfo[39m: [77ffe51c-a509-42d2-a685-f8e771783428] Incoming request: POST /api/v1/auth/logout
+2026-09-16 12:46:27 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-09-16 12:46:27 [32minfo[39m: [6072eb23-d400-45ef-895e-c80a8f855c0b] Incoming request: POST /api/v1/auth/login
+2026-09-16 12:46:27 [32minfo[39m: [bf5aee2f-d10c-4b1f-a425-16d203a2c5ac] Incoming request: POST /api/v1/auth/login
+2026-09-16 12:46:27 [32minfo[39m: [5582ebb7-ed11-4637-96da-f13a9fb6f28d] Incoming request: POST /api/v1/auth/verify-otp
+2026-09-16 12:46:27 [32minfo[39m: [321751ac-bf2f-4751-a6aa-fdac9d89d4ed] Incoming request: POST /api/v1/auth/verify-otp
+2026-09-16 12:46:27 [32minfo[39m: [5a46e3a3-5276-485d-b313-e87a53d905b7] Incoming request: POST /api/v1/auth/forgot-password
+2026-09-16 12:46:27 [32minfo[39m: [444d0f20-72b2-49d5-a39f-b0c02041e52d] Incoming request: POST /api/v1/auth/forgot-password
+2026-09-16 12:46:27 [32minfo[39m: [2624b4a4-a15c-4ab1-87f9-c1981af62c6a] Incoming request: POST /api/v1/auth/reset-password
+2026-09-16 12:46:27 [32minfo[39m: [d110327b-2cd0-487d-94e6-bc13b75ca4a9] Incoming request: POST /api/v1/auth/reset-password
+2026-09-16 12:46:27 [32minfo[39m: [0800456d-2df2-41b2-ae13-8f6b9f0051cc] Incoming request: POST /api/v1/auth/refresh-token
+2026-09-16 12:46:27 [32minfo[39m: [5c35c6ad-e1f5-404e-8c42-b1020f282a9b] Incoming request: POST /api/v1/auth/refresh-token
+2026-09-16 12:46:27 [32minfo[39m: [1e2e3ef0-727a-4718-85c3-80d3c927402e] Incoming request: GET /api/v1/auth/me
+2026-09-16 12:46:27 [32minfo[39m: [6d40ecf8-37af-496c-b708-95526304c255] Incoming request: GET /api/v1/auth/me
+2026-09-16 12:46:27 [32minfo[39m: [f395b67e-3f7e-4b39-9307-9660e2ea26a8] Incoming request: POST /api/v1/auth/change-password
+2026-09-16 12:46:27 [32minfo[39m: [09bf6bd8-ce7d-4194-a0c2-800944bca36a] Incoming request: POST /api/v1/auth/change-password
+2026-09-16 12:46:27 [32minfo[39m: [75589169-550a-4e54-98a2-6b3eef3b1379] Incoming request: POST /api/v1/auth/logout
+2026-09-16 12:46:27 [32minfo[39m: [b14e9fbc-b05e-4d88-8e00-a2ede8ab1bd3] Incoming request: POST /api/v1/auth/logout
+2026-09-16 12:50:02 [32minfo[39m: 🛡️ Sentry Error Tracking & APM initialized successfully.
+2026-09-16 12:50:02 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-09-16 12:50:02 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-09-16 12:50:02 [32minfo[39m: [c13e8e85-22bf-4c29-9876-881e1ad75eec] Incoming request: POST /api/v1/auth/login
+2026-09-16 12:50:02 [32minfo[39m: [95bde651-c021-40c6-8ebd-654d8e239ceb] Incoming request: POST /api/v1/auth/login
+2026-09-16 12:50:02 [32minfo[39m: [d9a6f631-2d40-451e-969e-52ea2581869e] Incoming request: POST /api/v1/auth/verify-otp
+2026-09-16 12:50:02 [32minfo[39m: [101fe5dc-6e88-456c-9502-152e4c868c15] Incoming request: POST /api/v1/auth/verify-otp
+2026-09-16 12:50:02 [32minfo[39m: [95806493-cdf6-4d2c-a727-50f45488732f] Incoming request: POST /api/v1/auth/forgot-password
+2026-09-16 12:50:02 [32minfo[39m: [9a661a52-0684-493c-9f24-564dac2f705e] Incoming request: POST /api/v1/auth/forgot-password
+2026-09-16 12:50:02 [32minfo[39m: [d500b347-089c-4592-977d-a92b9a088c9d] Incoming request: POST /api/v1/auth/reset-password
+2026-09-16 12:50:02 [32minfo[39m: [f1b08a28-8b36-4ce6-ba86-1db8e8817959] Incoming request: POST /api/v1/auth/reset-password
+2026-09-16 12:50:02 [32minfo[39m: [c3acd5e0-bb45-4b31-b090-6e875f91ff1c] Incoming request: POST /api/v1/auth/refresh-token
+2026-09-16 12:50:02 [32minfo[39m: [725f2e50-9422-49c6-bd03-5181d410506a] Incoming request: POST /api/v1/auth/refresh-token
+2026-09-16 12:50:02 [32minfo[39m: [a87894b8-21eb-4180-94f8-3061d1fc051a] Incoming request: GET /api/v1/auth/me
+2026-09-16 12:50:02 [32minfo[39m: [25c39126-d32b-4fd6-b337-327450305e64] Incoming request: GET /api/v1/auth/me
+2026-09-16 12:50:02 [32minfo[39m: [0ba4b5c9-0ca0-43ba-b5cc-d45d922a4a50] Incoming request: POST /api/v1/auth/change-password
+2026-09-16 12:50:02 [32minfo[39m: [05d4742b-3eea-4325-ac0a-9106ccd3856f] Incoming request: POST /api/v1/auth/change-password
+2026-09-16 12:50:02 [32minfo[39m: [d815ac7e-75c6-4144-9a6d-962267d33529] Incoming request: POST /api/v1/auth/logout
+2026-09-16 12:50:02 [32minfo[39m: [fa56312e-42d5-4a8f-9c92-7b0a2d57925a] Incoming request: POST /api/v1/auth/logout

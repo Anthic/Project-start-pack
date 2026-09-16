@@ -7,3 +7,5 @@ dist
 logs
 coverage
 *.log
+.env*
+.env.docker

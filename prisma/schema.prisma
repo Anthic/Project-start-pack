@@ -41,28 +41,43 @@ model User {
   isVerified   Boolean   @default(false)
 
   stripeCustomerId String?
-  provider String?
-  sessions Session[]
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
+  provider         String?
+  sessions         Session[]
+  auditLogs        AuditLog[]
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
   @@map("users")
 }
 
 model Session {
-  id String @id @default(cuid())
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  refreshToken String @unique
-  userAgent String?
-  ipAddress String?
-  expiresAt DateTime
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hashedToken String   @unique
+  userAgent   String?
+  ipAddress   String?
+  expiresAt   DateTime
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@map("sessions")
 }
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String // e.g. "LOGIN_SUCCESS", "TOKEN_REUSE_DETECTED", "PASSWORD_RESET"
+  ipAddress String?
+  userAgent String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  @@map("audit_logs")
+}
+
 model Test {
   id String @id @default(cuid())
 
