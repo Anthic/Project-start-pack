@@ -1,6 +1,6 @@
 import { Worker, Job } from "bullmq";
 import redisClient from "../config/redis";
-import emailSender from "../helpars/emailSender/emailSender";
+import emailSender from "../helpers/emailSender/emailSender";
 import logger from "../utils/logger";
 
 

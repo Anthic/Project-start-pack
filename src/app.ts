@@ -5,7 +5,6 @@ import express, { Application, NextFunction, Request, Response } from "express";
 import httpStatus from "http-status";
 import path from "path";
 import GlobalErrorHandler from "./app/middlewares/globalErrorHandler";
-// import { PaymentController } from "./app/modules/Payment/payment.controller";
 import router from "./app/routes";
 import logger from "./utils/logger";
 import helmet from "helmet";
@@ -15,6 +14,11 @@ import swaggerUi from "swagger-ui-express";
 import { swaggerDocs } from "./config/swagger";
 import { requestIdMiddleware } from "./app/middlewares/requestId";
 import { initSentry } from "./utils/sentry";
+import { apiLimiter } from "./app/middlewares/rateLimiter";
+import { createBullBoard } from "@bull-board/api";
+import { BullMQAdapter } from "@bull-board/api/bullMQAdapter";
+import { ExpressAdapter } from "@bull-board/express";
+import { emailQueue } from "./config/queue";
 const app: Application = express();
 
 // Initialize Sentry error tracking early
@@ -40,12 +44,6 @@ export const corsOptions = {
   allowedHeaders: ["Content-Type", "Authorization"],
   credentials: true,
 };
-
-// app.post(
-//   "/webhook",
-//   express.raw({ type: "application/json" }),
-//   PaymentController.stripeWebhook
-// );
 
 // Middleware setup
 app.use(helmet());
@@ -76,6 +74,22 @@ app.use((req: Request, res: Response, next: NextFunction) => {
   });
   next();
 });
+
+// Apply rate limiting to all API endpoints
+app.use("/api", apiLimiter);
+
+// Bull Board queue monitoring dashboard
+try {
+  const bullBoardAdapter = new ExpressAdapter();
+  bullBoardAdapter.setBasePath("/admin/queues");
+  createBullBoard({
+    queues: [new BullMQAdapter(emailQueue)],
+    serverAdapter: bullBoardAdapter,
+  });
+  app.use("/admin/queues", bullBoardAdapter.getRouter());
+} catch {
+  // Ignored in unit testing environments where queue is mocked
+}
 
 // Setup API routes
 app.use("/api/v1", router);

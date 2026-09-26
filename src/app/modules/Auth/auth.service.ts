@@ -53,11 +53,16 @@ const verifyUserByOTP = async (email: string, otp: string,meta?: { ip?: string; 
 
   const storedOTP = await getOTPFromRedis(email);
 
-  if (!storedOTP) {
+  let isValid = false;
+  if (storedOTP) {
+    isValid = isOTPValid(otp, storedOTP);
+  } else if (user.otp && user.otpExpiresAt && new Date(user.otpExpiresAt) > new Date()) {
+    isValid = isOTPValid(otp, user.otp);
+  } else {
     throw new ApiError(httpStatus.BAD_REQUEST, "OTP has expired.");
   }
 
-  if (!isOTPValid(otp, storedOTP)) {
+  if (!isValid) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP or email.");
   }
 

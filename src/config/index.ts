@@ -24,6 +24,7 @@ export default {
   emailSender: {
     email: env.EMAIL,
     app_pass: env.APP_PASS,
+    from_name: process.env.APP_NAME || "Starter Pack",
   },
   stripe: {
     stripe_secret_key: process.env.STRIPE_SECRET_KEY,

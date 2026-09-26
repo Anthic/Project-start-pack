@@ -198,17 +198,26 @@ const GlobalErrorHandler = (
               : "Token has expired.",
         },
       ];
+    } else if (error.name === "JsonWebTokenError") {
+      statusCode = 401;
+      message = "Invalid or malformed authentication token.";
+      errorMessages = [
+        {
+          path: "token",
+          message: error?.message || "Invalid token.",
+        },
+      ];
+    } else {
+      message = error?.message;
+      errorMessages = error?.message
+        ? [
+            {
+              path: "",
+              message: error?.message,
+            },
+          ]
+        : [];
     }
-
-    message = error?.message;
-    errorMessages = error?.message
-      ? [
-          {
-            path: "",
-            message: error?.message,
-          },
-        ]
-      : [];
   }
 
   // Catch any other error type

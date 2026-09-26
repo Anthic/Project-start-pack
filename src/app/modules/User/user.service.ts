@@ -4,8 +4,7 @@ import { Secret } from "jsonwebtoken";
 import config from "../../../config";
 import { otpEmail } from "../../../emails/otpEmail";
 import ApiError from "../../../errors/ApiErrors";
-import emailSender from "../../../helpars/emailSender/emailSender";
-import stripe from "../../../helpars/stripe/stripe";
+import emailSender from "../../../helpers/emailSender/emailSender";
 import { IPaginationOptions } from "../../../interfaces/paginations";
 import prisma from "../../../shared/prisma";
 import { jwtHelpers } from "../../../utils/jwtHelpers";
@@ -14,9 +13,16 @@ import { hashPassword } from "../../../utils/passwordHelpers";
 import { hashToken } from "../../../utils/tokenHelpers";
 import { TSocialUser, TUser } from "./user.interface";
 import * as crypto from "crypto";
+import redisClient from "../../../config/redis";
+import logger from "../../../utils/logger";
 
 const generateSecureOTP = (): string => {
   return crypto.randomInt(100000, 999999).toString();
+};
+
+const storeOTPInRedis = async (email: string, otp: string): Promise<void> => {
+  const key = `otp:${email}`;
+  await redisClient.set(key, otp, "EX", 300);
 };
 
 const createUser = async (payload: TUser) => {
@@ -49,20 +55,11 @@ const createUser = async (payload: TUser) => {
   }
 
   const hashedPassword = await hashPassword(payload.password);
-  const randomOtp = generateSecureOTP()
+  const randomOtp = generateSecureOTP();
   const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
 
-  const customer = await stripe.customers.create({
-    email: payload.email,
-    metadata: { email: payload.email },
-  });
-
-  if (!customer.id) {
-    throw new ApiError(
-      httpStatus.INTERNAL_SERVER_ERROR,
-      "Failed to create customer"
-    );
-  }
+  // Store OTP in Redis for fast verification (5 minutes TTL)
+  await storeOTPInRedis(payload.email, randomOtp);
 
   const user = await prisma.user.create({
     data: {
@@ -74,7 +71,6 @@ const createUser = async (payload: TUser) => {
       otp: randomOtp,
       otpExpiresAt: otpExpiry,
       privacyPolicyAccepted: payload.privacyPolicyAccepted,
-      stripeCustomerId: customer.id,
     },
   });
 
@@ -146,18 +142,6 @@ const createSocialUser = async (payload: TSocialUser) => {
   const firstName = nameParts[0];
   const lastName = nameParts.slice(1).join(" ") || undefined;
 
-  const customer = await stripe.customers.create({
-    email: payload.email,
-    metadata: { email: payload.email },
-  });
-
-  if (!customer.id) {
-    throw new ApiError(
-      httpStatus.INTERNAL_SERVER_ERROR,
-      "Failed to create customer"
-    );
-  }
-
   const user = await prisma.user.create({
     data: {
       firstName: firstName,
@@ -168,7 +152,6 @@ const createSocialUser = async (payload: TSocialUser) => {
       isVerified: true,
       provider: payload.provider,
       privacyPolicyAccepted: true,
-      stripeCustomerId: customer.id,
     },
   });
 

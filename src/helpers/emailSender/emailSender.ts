@@ -13,8 +13,9 @@ const emailSender = async (subject: string, email: string, html: string) => {
 
   const emailTransport = transporter;
 
+  const fromName = config.emailSender.from_name || "Starter Pack";
   const mailOptions = {
-    from: `"My Financial Trading" <${config.emailSender.email}>`,
+    from: `"${fromName}" <${config.emailSender.email}>`,
     to: email,
     subject,
     html,
