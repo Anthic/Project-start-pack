@@ -314,3 +314,55 @@
 2026-09-26 11:40:28 [32minfo[39m: [cd47a654-5736-4947-91f0-6aa68463ecc8] Incoming request: POST /api/v1/auth/register
 2026-09-26 11:40:28 [32minfo[39m: [c040add7-c248-4133-873a-6309154a38ad] Incoming request: POST /api/v1/auth/register
 2026-09-26 11:40:28 [32minfo[39m: [4f7b0a6f-0c34-4a06-bc03-8aa7c02ce681] Incoming request: POST /api/v1/user/create-user
+2026-09-26 11:57:52 [32minfo[39m: 🛡️ Sentry Error Tracking & APM initialized successfully.
+2026-09-26 11:57:52 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-09-26 11:57:53 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-09-26 11:57:53 [32minfo[39m: [659a6114-17ef-4003-9f8a-8b88a7f5fcf5] Incoming request: GET /api/v1/auth/me
+2026-09-26 11:57:53 [32minfo[39m: [03d6a868-0c5b-4d5a-8714-9f2d01e7db0a] Incoming request: GET /api/v1/auth/me
+2026-09-26 11:57:53 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-09-26 11:57:53 [32minfo[39m: [78c045f7-0ae0-4fdb-8775-9acfebebaee4] Incoming request: POST /api/v1/auth/login
+2026-09-26 11:57:53 [32minfo[39m: [857f85ea-10e2-4e98-ba7a-88a4e77a0665] Incoming request: POST /api/v1/auth/login
+2026-09-26 11:57:53 [32minfo[39m: [d5aeb1c9-a675-4e70-924c-0e8f2893d232] Incoming request: POST /api/v1/auth/verify-otp
+2026-09-26 11:57:53 [32minfo[39m: [91359a86-7720-4344-8f6a-957fc21fa577] Incoming request: POST /api/v1/auth/verify-otp
+2026-09-26 11:57:53 [32minfo[39m: [5a4bceb5-e6e2-4238-ae6d-eed79c6d70c0] Incoming request: POST /api/v1/auth/forgot-password
+2026-09-26 11:57:53 [32minfo[39m: [ea0be19d-e24f-44e8-a80f-7f377da490ac] Incoming request: POST /api/v1/auth/forgot-password
+2026-09-26 11:57:53 [32minfo[39m: [bb0b61bd-0f3c-4b6a-af70-f01085429320] Incoming request: POST /api/v1/auth/reset-password
+2026-09-26 11:57:53 [32minfo[39m: [dfbcc2b8-6aaa-49d5-905c-e3957b252a3c] Incoming request: POST /api/v1/auth/reset-password
+2026-09-26 11:57:53 [32minfo[39m: [066e620d-35ec-42d4-adc4-337459359bf9] Incoming request: POST /api/v1/auth/refresh-token
+2026-09-26 11:57:53 [32minfo[39m: [7b0068c8-b9a4-4719-831c-8bf89df33fe4] Incoming request: POST /api/v1/auth/refresh-token
+2026-09-26 11:57:53 [32minfo[39m: [7d750013-94c9-44b7-bab1-e51d5ecebd24] Incoming request: GET /api/v1/auth/me
+2026-09-26 11:57:53 [32minfo[39m: [11bb1c43-b27b-4dc8-8e44-d48b2013ab1c] Incoming request: GET /api/v1/auth/me
+2026-09-26 11:57:53 [32minfo[39m: [5b86d843-9fbe-4025-af32-783677506763] Incoming request: POST /api/v1/auth/change-password
+2026-09-26 11:57:53 [32minfo[39m: [dcf4bc44-9e18-4fb3-9b8a-77ddda7b357a] Incoming request: POST /api/v1/auth/change-password
+2026-09-26 11:57:53 [32minfo[39m: [17712073-029c-4bb9-8a61-30531db15fb0] Incoming request: POST /api/v1/auth/logout
+2026-09-26 11:57:53 [32minfo[39m: [7a56e1b4-c67a-4edd-9b3c-e7cbd873f08a] Incoming request: POST /api/v1/auth/logout
+2026-09-26 11:57:53 [32minfo[39m: Stripe customer created on-demand for user user_buyer_123: cus_stripe_on_demand_999
+2026-09-26 11:57:53 [32minfo[39m: [123f1ed5-27e5-42cb-bd42-c095b3710ccc] Incoming request: POST /api/v1/auth/register
+2026-09-26 11:57:53 [32minfo[39m: [bdfe1de9-3897-406f-8b30-bb4c6b642737] Incoming request: POST /api/v1/auth/register
+2026-09-26 11:57:54 [32minfo[39m: [d1f750e9-ac91-41ae-8986-38bbd9a35c5b] Incoming request: POST /api/v1/user/create-user
+2026-09-26 11:57:58 [32minfo[39m: 🛡️ Sentry Error Tracking & APM initialized successfully.
+2026-09-26 11:57:58 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-09-26 11:57:58 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-09-26 11:57:58 [32minfo[39m: [855aa310-97b6-43ff-b422-421bdd151e2a] Incoming request: GET /api/v1/auth/me
+2026-09-26 11:57:58 [32minfo[39m: [153d5ff8-1c9e-4df3-8951-ddbb9f7235ac] Incoming request: GET /api/v1/auth/me
+2026-09-26 11:57:58 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-09-26 11:57:58 [32minfo[39m: [7826e51d-ad72-42b6-8200-1a7b8a9e2218] Incoming request: POST /api/v1/auth/login
+2026-09-26 11:57:58 [32minfo[39m: [a5e21e94-0b61-46f7-bd8e-a47c6beebbca] Incoming request: POST /api/v1/auth/login
+2026-09-26 11:57:59 [32minfo[39m: [9c31c409-5c4a-49dc-8928-11210b676c4e] Incoming request: POST /api/v1/auth/verify-otp
+2026-09-26 11:57:59 [32minfo[39m: [11eaf45d-19b0-46e8-ac1c-1f1967bd8524] Incoming request: POST /api/v1/auth/verify-otp
+2026-09-26 11:57:59 [32minfo[39m: [f820f3b2-0c73-4836-81da-0f23aac0d917] Incoming request: POST /api/v1/auth/forgot-password
+2026-09-26 11:57:59 [32minfo[39m: [53bf492c-36d9-4469-88a3-d14f55a8f8f6] Incoming request: POST /api/v1/auth/forgot-password
+2026-09-26 11:57:59 [32minfo[39m: [993e2ad0-f250-4d69-9570-b03faa448873] Incoming request: POST /api/v1/auth/reset-password
+2026-09-26 11:57:59 [32minfo[39m: [14a2a5bd-8fad-41da-89af-1b5ed69866ea] Incoming request: POST /api/v1/auth/reset-password
+2026-09-26 11:57:59 [32minfo[39m: [97f56840-2dfe-4a12-ac4a-0a140c9a2d82] Incoming request: POST /api/v1/auth/refresh-token
+2026-09-26 11:57:59 [32minfo[39m: [49e97f25-7fe5-496a-94c6-7f9d03245871] Incoming request: POST /api/v1/auth/refresh-token
+2026-09-26 11:57:59 [32minfo[39m: [b7583ca7-bbcc-4e0e-b25a-966aa1bbe5ea] Incoming request: GET /api/v1/auth/me
+2026-09-26 11:57:59 [32minfo[39m: [141e4952-7580-4e28-843c-b31986e27867] Incoming request: GET /api/v1/auth/me
+2026-09-26 11:57:59 [32minfo[39m: [0e159fd8-b2ba-429b-ac8b-fc06e63cce2e] Incoming request: POST /api/v1/auth/change-password
+2026-09-26 11:57:59 [32minfo[39m: [355cde57-8dc1-4b03-869a-781b78863cc9] Incoming request: POST /api/v1/auth/change-password
+2026-09-26 11:57:59 [32minfo[39m: [13714728-4bb0-4aec-9bb6-a776c2f1b268] Incoming request: POST /api/v1/auth/logout
+2026-09-26 11:57:59 [32minfo[39m: [6697852c-0f44-4044-a13d-f02c35769324] Incoming request: POST /api/v1/auth/logout
+2026-09-26 11:57:59 [32minfo[39m: Stripe customer created on-demand for user user_buyer_123: cus_stripe_on_demand_999
+2026-09-26 11:57:59 [32minfo[39m: [d684876b-7b93-47db-bb3a-efc83aad27d2] Incoming request: POST /api/v1/auth/register
+2026-09-26 11:57:59 [32minfo[39m: [37f454b4-aedb-4f09-a8da-2538c3823784] Incoming request: POST /api/v1/auth/register
+2026-09-26 11:57:59 [32minfo[39m: [b07d4323-98ee-4dea-b6ca-4fe412832f99] Incoming request: POST /api/v1/user/create-user
