@@ -1,0 +1,18 @@
+2026-10-02 09:53:15 [31merror[39m: UnhandledRejection detected: 
+Invalid `prisma.user.findUnique()` invocation in
+D:\fm-full-project\fm-backend\src\app\db\db.ts:16:48
+
+  13   isVerified: true,
+  14 };
+  15 
+→ 16 const existingSuperAdmin = await prisma.user.findUnique(
+The table `public.users` does not exist in the current database. {"code":"P2021","meta":{"modelName":"User","table":"public.users"},"clientVersion":"6.19.0","name":"PrismaClientKnownRequestError","stack":"PrismaClientKnownRequestError: \nInvalid `prisma.user.findUnique()` invocation in\nD:\\fm-full-project\\fm-backend\\src\\app\\db\\db.ts:16:48\n\n  13   isVerified: true,\n  14 };\n  15 \n→ 16 const existingSuperAdmin = await prisma.user.findUnique(\nThe table `public.users` does not exist in the current database.\n    at ei.handleRequestError (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:228:13)\n    at ei.handleAndLogRequestError (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:174:12)\n    at ei.request (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:143:12)\n    at a (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\getPrismaClient.ts:833:24)"}
+2026-10-02 10:07:40 [31merror[39m: UnhandledRejection detected: 
+Invalid `prisma.user.findUnique()` invocation in
+D:\fm-full-project\fm-backend\src\app\db\db.ts:16:48
+
+  13   isVerified: true,
+  14 };
+  15 
+→ 16 const existingSuperAdmin = await prisma.user.findUnique(
+The table `public.users` does not exist in the current database. {"code":"P2021","meta":{"modelName":"User","table":"public.users"},"clientVersion":"6.19.0","name":"PrismaClientKnownRequestError","stack":"PrismaClientKnownRequestError: \nInvalid `prisma.user.findUnique()` invocation in\nD:\\fm-full-project\\fm-backend\\src\\app\\db\\db.ts:16:48\n\n  13   isVerified: true,\n  14 };\n  15 \n→ 16 const existingSuperAdmin = await prisma.user.findUnique(\nThe table `public.users` does not exist in the current database.\n    at ei.handleRequestError (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:228:13)\n    at ei.handleAndLogRequestError (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:174:12)\n    at ei.request (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:143:12)\n    at a (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\getPrismaClient.ts:833:24)"}

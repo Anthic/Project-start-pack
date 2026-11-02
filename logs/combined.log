@@ -366,3 +366,348 @@
 2026-09-26 11:57:59 [32minfo[39m: [d684876b-7b93-47db-bb3a-efc83aad27d2] Incoming request: POST /api/v1/auth/register
 2026-09-26 11:57:59 [32minfo[39m: [37f454b4-aedb-4f09-a8da-2538c3823784] Incoming request: POST /api/v1/auth/register
 2026-09-26 11:57:59 [32minfo[39m: [b07d4323-98ee-4dea-b6ca-4fe412832f99] Incoming request: POST /api/v1/user/create-user
+2026-10-02 09:53:12 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-02 09:53:12 [32minfo[39m: Server is running on port 8000
+2026-10-02 09:53:12 [32minfo[39m: Email worker started
+2026-10-02 09:53:15 [31merror[39m: UnhandledRejection detected: 
+Invalid `prisma.user.findUnique()` invocation in
+D:\fm-full-project\fm-backend\src\app\db\db.ts:16:48
+
+  13   isVerified: true,
+  14 };
+  15 
+→ 16 const existingSuperAdmin = await prisma.user.findUnique(
+The table `public.users` does not exist in the current database. {"code":"P2021","meta":{"modelName":"User","table":"public.users"},"clientVersion":"6.19.0","name":"PrismaClientKnownRequestError","stack":"PrismaClientKnownRequestError: \nInvalid `prisma.user.findUnique()` invocation in\nD:\\fm-full-project\\fm-backend\\src\\app\\db\\db.ts:16:48\n\n  13   isVerified: true,\n  14 };\n  15 \n→ 16 const existingSuperAdmin = await prisma.user.findUnique(\nThe table `public.users` does not exist in the current database.\n    at ei.handleRequestError (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:228:13)\n    at ei.handleAndLogRequestError (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:174:12)\n    at ei.request (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:143:12)\n    at a (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\getPrismaClient.ts:833:24)"}
+2026-10-02 09:53:15 [33mwarn[39m: unhandledRejection received. Starting graceful shutdown...
+2026-10-02 09:53:15 [32minfo[39m: Email worker closed successfully.
+2026-10-02 09:53:15 [32minfo[39m: HTTP server closed successfully
+2026-10-02 09:53:15 [32minfo[39m: Redis client closed successfully
+2026-10-02 10:07:37 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-02 10:07:37 [32minfo[39m: Server is running on port 8000
+2026-10-02 10:07:37 [32minfo[39m: Email worker started
+2026-10-02 10:07:40 [31merror[39m: UnhandledRejection detected: 
+Invalid `prisma.user.findUnique()` invocation in
+D:\fm-full-project\fm-backend\src\app\db\db.ts:16:48
+
+  13   isVerified: true,
+  14 };
+  15 
+→ 16 const existingSuperAdmin = await prisma.user.findUnique(
+The table `public.users` does not exist in the current database. {"code":"P2021","meta":{"modelName":"User","table":"public.users"},"clientVersion":"6.19.0","name":"PrismaClientKnownRequestError","stack":"PrismaClientKnownRequestError: \nInvalid `prisma.user.findUnique()` invocation in\nD:\\fm-full-project\\fm-backend\\src\\app\\db\\db.ts:16:48\n\n  13   isVerified: true,\n  14 };\n  15 \n→ 16 const existingSuperAdmin = await prisma.user.findUnique(\nThe table `public.users` does not exist in the current database.\n    at ei.handleRequestError (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:228:13)\n    at ei.handleAndLogRequestError (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:174:12)\n    at ei.request (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\RequestHandler.ts:143:12)\n    at a (D:\\fm-full-project\\fm-backend\\node_modules\\@prisma\\client\\src\\runtime\\getPrismaClient.ts:833:24)"}
+2026-10-02 10:07:40 [33mwarn[39m: unhandledRejection received. Starting graceful shutdown...
+2026-10-02 10:07:40 [32minfo[39m: Email worker closed successfully.
+2026-10-02 10:07:40 [32minfo[39m: HTTP server closed successfully
+2026-10-02 10:07:40 [32minfo[39m: Redis client closed successfully
+2026-10-02 10:09:48 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-02 10:09:48 [32minfo[39m: Server is running on port 8000
+2026-10-02 10:09:48 [32minfo[39m: Email worker started
+2026-10-02 10:50:33 [32minfo[39m: 🛡️ Sentry Error Tracking & APM initialized successfully.
+2026-10-02 10:50:33 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-02 10:50:34 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-02 10:50:34 [32minfo[39m: [6b8c531d-7bde-4085-917e-b236dcc649ee] Incoming request: GET /api/v1/auth/me
+2026-10-02 10:50:34 [32minfo[39m: [56ac2f97-af53-4f02-a2c4-7733392b2595] Incoming request: GET /api/v1/auth/me
+2026-10-02 10:50:34 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-02 10:50:34 [32minfo[39m: [21bd26df-af77-4579-88d9-a483d4a498eb] Incoming request: POST /api/v1/auth/login
+2026-10-02 10:50:34 [32minfo[39m: [4e397082-a654-4ba2-b41f-13d72d12781f] Incoming request: POST /api/v1/auth/login
+2026-10-02 10:50:34 [32minfo[39m: [dd392972-6c1f-49d5-94c5-ccb6c383af08] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-02 10:50:34 [32minfo[39m: [2cd6c343-aba0-461f-9cf4-82ed71aaaf56] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-02 10:50:34 [32minfo[39m: [b296fbc3-d7b2-4111-a651-08ba8428db73] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-02 10:50:34 [32minfo[39m: [ebe63c09-b6de-49d2-9ea1-0893bf6606e6] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-02 10:50:34 [32minfo[39m: [da729009-4079-4dab-824c-33c6a8c8fec3] Incoming request: POST /api/v1/auth/reset-password
+2026-10-02 10:50:34 [32minfo[39m: [7dfe5935-5b73-4e15-a71d-f7dec7e44a5f] Incoming request: POST /api/v1/auth/reset-password
+2026-10-02 10:50:34 [32minfo[39m: [c9b3e2f8-ac67-4580-9b54-a8f86ef77183] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-02 10:50:34 [32minfo[39m: [cf003982-1639-4946-b734-fdcdceb8cc54] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-02 10:50:34 [32minfo[39m: [4fbad411-b2bb-4fc7-a045-6520630672b3] Incoming request: GET /api/v1/auth/me
+2026-10-02 10:50:34 [32minfo[39m: [50ab75eb-dc14-4fb8-bf6d-96d5b2b99ff4] Incoming request: GET /api/v1/auth/me
+2026-10-02 10:50:34 [32minfo[39m: [702bc072-6fc2-483c-bd37-03bb9d05b556] Incoming request: POST /api/v1/auth/change-password
+2026-10-02 10:50:34 [32minfo[39m: [4385889d-b2a2-4359-90be-8b28df0227c7] Incoming request: POST /api/v1/auth/change-password
+2026-10-02 10:50:34 [32minfo[39m: [b844b4d6-ecd3-4dfc-9cb5-3cf82cbaf760] Incoming request: POST /api/v1/auth/logout
+2026-10-02 10:50:34 [32minfo[39m: [a68a5ece-bd7a-4881-9e0f-44444bd1e25d] Incoming request: POST /api/v1/auth/logout
+2026-10-02 10:50:35 [32minfo[39m: [3f6a0146-40bd-4a4d-8459-040fe61f3573] Incoming request: POST /api/v1/auth/register
+2026-10-02 10:50:35 [32minfo[39m: [e375ba3e-d9f4-469a-8b5f-33c6ef7d2c14] Incoming request: POST /api/v1/auth/register
+2026-10-02 10:50:35 [32minfo[39m: [099b4bb6-9e5d-4b8d-affc-7d1e109b1cdf] Incoming request: POST /api/v1/user/create-user
+2026-10-02 10:51:07 [32minfo[39m: 🛡️ Sentry Error Tracking & APM initialized successfully.
+2026-10-02 10:51:07 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-02 10:51:08 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-02 10:51:08 [32minfo[39m: [e4875f11-2ee5-4617-bda3-374500229e41] Incoming request: GET /api/v1/auth/me
+2026-10-02 10:51:08 [32minfo[39m: [3dd76a74-325b-48a3-aa43-e98e8d81373c] Incoming request: GET /api/v1/auth/me
+2026-10-02 10:51:08 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-02 10:51:08 [32minfo[39m: [b2d02bc1-9fff-4a3e-bc1e-e900c4600c05] Incoming request: POST /api/v1/auth/login
+2026-10-02 10:51:08 [32minfo[39m: [0d5680bf-6471-4c78-8f15-b0eb7eebfe49] Incoming request: POST /api/v1/auth/login
+2026-10-02 10:51:08 [32minfo[39m: [7abd5a3c-50d8-4058-b570-789f8303a9f2] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-02 10:51:08 [32minfo[39m: [daedfc7d-6714-414b-a7dd-b62f0be5c82b] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-02 10:51:08 [32minfo[39m: [df222f62-4343-4a7d-be97-380207c42c76] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-02 10:51:08 [32minfo[39m: [9b0a4a93-c7b2-4123-8214-c9c531168193] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-02 10:51:08 [32minfo[39m: [d77351b5-79df-4e1d-b539-a703622d7be9] Incoming request: POST /api/v1/auth/reset-password
+2026-10-02 10:51:08 [32minfo[39m: [b8384fba-f5f4-4e08-9ce9-a85e800dcf6c] Incoming request: POST /api/v1/auth/reset-password
+2026-10-02 10:51:08 [32minfo[39m: [9996f392-29ef-4031-a1be-e1dff78d9d59] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-02 10:51:08 [32minfo[39m: [0937bb6b-9e86-4a98-b365-85ae26c859dd] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-02 10:51:08 [32minfo[39m: [b6a781f6-6e67-491f-94ef-ee3406756a97] Incoming request: GET /api/v1/auth/me
+2026-10-02 10:51:08 [32minfo[39m: [1fc6b0c2-8685-4294-9385-3a338af5ad2e] Incoming request: GET /api/v1/auth/me
+2026-10-02 10:51:08 [32minfo[39m: [64e2d2e3-d5fe-4b34-8c43-d962f9d1998b] Incoming request: POST /api/v1/auth/change-password
+2026-10-02 10:51:08 [32minfo[39m: [14a21d29-c64c-4c11-b8fb-25f157257c31] Incoming request: POST /api/v1/auth/change-password
+2026-10-02 10:51:08 [32minfo[39m: [bbeaf7d6-58cd-474c-b6a1-3290693aeaa7] Incoming request: POST /api/v1/auth/logout
+2026-10-02 10:51:08 [32minfo[39m: [79fa7ca3-d8b1-4bc2-a3a7-cf36eb7a42c6] Incoming request: POST /api/v1/auth/logout
+2026-10-02 10:51:08 [32minfo[39m: Stripe customer created on-demand for user user_buyer_123: cus_stripe_on_demand_999
+2026-10-02 10:51:08 [32minfo[39m: [6697e9a7-d272-4709-ad28-95064031eb06] Incoming request: POST /api/v1/auth/register
+2026-10-02 10:51:08 [32minfo[39m: [0f106878-5221-40d7-8383-2da6b50409ac] Incoming request: POST /api/v1/auth/register
+2026-10-02 10:51:08 [32minfo[39m: [9dfb52bb-a7d2-401c-a45c-f14670b1d5a4] Incoming request: POST /api/v1/user/create-user
+2026-10-02 11:06:54 [32minfo[39m: 🛡️ Sentry Error Tracking & APM initialized successfully.
+2026-10-02 11:06:54 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-02 11:06:55 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-02 11:06:55 [32minfo[39m: [c84ae192-77ef-493c-89ed-0dee7431da70] Incoming request: GET /api/v1/auth/me
+2026-10-02 11:06:55 [32minfo[39m: [ab3c6cfd-6c7a-4db8-92b7-216463d7300c] Incoming request: GET /api/v1/auth/me
+2026-10-02 11:06:55 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-02 11:06:55 [32minfo[39m: [6683726b-500a-45ad-8a12-a332bca37427] Incoming request: POST /api/v1/auth/login
+2026-10-02 11:06:55 [32minfo[39m: [5c3e55e8-956a-4cf3-a26a-46d685001014] Incoming request: POST /api/v1/auth/login
+2026-10-02 11:06:55 [32minfo[39m: [2ebf488b-4fc2-4e97-a5d0-6673b39f491f] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-02 11:06:55 [32minfo[39m: [d28be879-08d2-4525-9c5f-f26c2d3d0131] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-02 11:06:55 [32minfo[39m: [aafcf4c0-153e-44d9-a8c7-50f281a1b0d1] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-02 11:06:55 [32minfo[39m: [3a1b1cef-2e27-4020-b167-f241808f2640] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-02 11:06:55 [32minfo[39m: [fb4d48a6-074b-472f-a259-e32f857a6f73] Incoming request: POST /api/v1/auth/reset-password
+2026-10-02 11:06:55 [32minfo[39m: [103fa48a-8b9f-47b3-a511-2d5313138fb9] Incoming request: POST /api/v1/auth/reset-password
+2026-10-02 11:06:55 [32minfo[39m: [8e20758b-f92b-4aee-82c4-939c36bc9c62] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-02 11:06:55 [32minfo[39m: [64911434-14bd-4a4b-88da-e0112ef2015c] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-02 11:06:55 [32minfo[39m: [a2dd796f-e116-4a42-94c4-c05c3c97c43c] Incoming request: GET /api/v1/auth/me
+2026-10-02 11:06:55 [32minfo[39m: [114b6ec0-8cad-44f0-a270-8505f7416e4f] Incoming request: GET /api/v1/auth/me
+2026-10-02 11:06:55 [32minfo[39m: [9e5cb38f-dedb-4a6d-92c4-e560f0950b5e] Incoming request: POST /api/v1/auth/change-password
+2026-10-02 11:06:55 [32minfo[39m: [c256fbc3-c795-4ec2-8cf4-d2c6a63035c7] Incoming request: POST /api/v1/auth/change-password
+2026-10-02 11:06:55 [32minfo[39m: [e9c2b390-c2d9-4846-adf6-8aafc2749afd] Incoming request: POST /api/v1/auth/logout
+2026-10-02 11:06:55 [32minfo[39m: [b2b4af67-1ead-40b4-b40f-dab7efffcf9d] Incoming request: POST /api/v1/auth/logout
+2026-10-02 11:06:56 [32minfo[39m: Stripe customer created on-demand for user user_buyer_123: cus_stripe_on_demand_999
+2026-10-02 11:06:56 [32minfo[39m: [6d7ee23f-e261-4b10-92aa-7da4486f4212] Incoming request: POST /api/v1/auth/register
+2026-10-02 11:06:56 [32minfo[39m: [54efd14e-6149-416e-aeab-2940f049f345] Incoming request: POST /api/v1/auth/register
+2026-10-02 11:06:56 [32minfo[39m: [7d0c68c2-792e-415e-9175-6f7c2f2a1694] Incoming request: POST /api/v1/user/create-user
+2026-10-02 12:02:03 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-02 12:02:03 [32minfo[39m: Server is running on port 8000
+2026-10-02 12:02:03 [32minfo[39m: Email worker started
+2026-10-05 10:25:38 [32minfo[39m: 🛡️ Sentry Error Tracking & APM initialized successfully.
+2026-10-05 10:25:38 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-05 10:25:40 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-05 10:25:40 [32minfo[39m: [8fc3e2f0-5f34-426c-974d-eea1c3429727] Incoming request: GET /api/v1/auth/me
+2026-10-05 10:25:40 [32minfo[39m: [cf48c95d-2123-40fe-9e70-dc470a831651] Incoming request: GET /api/v1/auth/me
+2026-10-05 10:25:40 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-05 10:25:40 [32minfo[39m: [e82a1eba-b77e-441b-a110-d9c7716fddda] Incoming request: POST /api/v1/auth/login
+2026-10-05 10:25:40 [32minfo[39m: [af0165e2-1d67-453e-87ae-1b5d9af2a3d0] Incoming request: POST /api/v1/auth/login
+2026-10-05 10:25:40 [32minfo[39m: [26cffd7b-9c3d-4538-aacf-fcc9107cc0c0] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-05 10:25:40 [32minfo[39m: [9dd77e6f-7424-41d5-8372-2a9beb89f4c3] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-05 10:25:40 [32minfo[39m: [f50262e7-4aeb-4b26-ae4c-96c3329d1b48] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-05 10:25:40 [32minfo[39m: [5396fe58-0429-4f1d-8e90-8f6e795546ae] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-05 10:25:40 [32minfo[39m: [08c3697a-25cf-4bbe-bd32-a2b01e37ea5e] Incoming request: POST /api/v1/auth/reset-password
+2026-10-05 10:25:40 [32minfo[39m: [32f2a814-d4bc-4825-91a6-e3929d4c4d54] Incoming request: POST /api/v1/auth/reset-password
+2026-10-05 10:25:40 [32minfo[39m: [20eb406f-7d8b-49c1-884f-4f5e05c9cddc] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-05 10:25:40 [32minfo[39m: [550ee564-c908-43ea-a7ff-18caeb13d2ea] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-05 10:25:40 [32minfo[39m: [1472a3b0-9cd9-48e0-99a4-8580ba08854e] Incoming request: GET /api/v1/auth/me
+2026-10-05 10:25:40 [32minfo[39m: [d7bdb7cd-f38c-466b-8360-055a791bdac7] Incoming request: GET /api/v1/auth/me
+2026-10-05 10:25:40 [32minfo[39m: [5f01361e-4ce6-4a5e-b753-eef4e866e008] Incoming request: POST /api/v1/auth/change-password
+2026-10-05 10:25:40 [32minfo[39m: [e4662477-bfef-4c08-8b8c-35abb7ada83d] Incoming request: POST /api/v1/auth/change-password
+2026-10-05 10:25:40 [32minfo[39m: [c1396f67-3aa7-4144-b323-86f44fc0efb8] Incoming request: POST /api/v1/auth/logout
+2026-10-05 10:25:40 [32minfo[39m: [09656f50-224d-4172-8959-66341de33edc] Incoming request: POST /api/v1/auth/logout
+2026-10-05 10:25:40 [32minfo[39m: Stripe customer created on-demand for user user_buyer_123: cus_stripe_on_demand_999
+2026-10-05 10:25:40 [32minfo[39m: [f1002dc6-26a3-4c6f-9a48-e86fa0fd23d9] Incoming request: POST /api/v1/auth/register
+2026-10-05 10:25:40 [32minfo[39m: [9d39d415-66e4-4b50-9e57-4cd54f9d73d4] Incoming request: POST /api/v1/auth/register
+2026-10-05 10:25:41 [32minfo[39m: [d3f7a7a1-4024-445a-a888-78835552b4bf] Incoming request: POST /api/v1/user/create-user
+2026-10-05 10:41:38 [32minfo[39m: 🛡️ Sentry Error Tracking & APM initialized successfully.
+2026-10-05 10:41:38 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-05 10:41:39 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-05 10:41:39 [32minfo[39m: [c79a3252-aa6e-45d7-a6b2-260dbc892c31] Incoming request: GET /api/v1/auth/me
+2026-10-05 10:41:39 [32minfo[39m: [816d32a5-8e39-4820-b04e-86f516b2d509] Incoming request: GET /api/v1/auth/me
+2026-10-05 10:41:39 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-05 10:41:39 [32minfo[39m: [06039a81-a726-439f-9769-f9b79152f918] Incoming request: POST /api/v1/auth/login
+2026-10-05 10:41:39 [32minfo[39m: [4b791a6f-9ffc-47ca-b7e5-9cdc79409a50] Incoming request: POST /api/v1/auth/login
+2026-10-05 10:41:39 [32minfo[39m: [d2100505-9421-407e-a3ab-0688e510ef63] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-05 10:41:39 [32minfo[39m: [c5cc589d-271c-4d82-8028-5f67bf2d742d] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-05 10:41:39 [32minfo[39m: [fe3516ce-d9fd-46dd-a81a-a25d177b86bb] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-05 10:41:39 [32minfo[39m: [4d27f35a-e802-48b1-8b98-b25f6e0aefbf] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-05 10:41:39 [32minfo[39m: [3fdd9d11-a4a2-42a7-8fcc-17fab99f93a0] Incoming request: POST /api/v1/auth/reset-password
+2026-10-05 10:41:39 [32minfo[39m: [a1c4b259-2fcf-4781-a178-23df2ee6d08e] Incoming request: POST /api/v1/auth/reset-password
+2026-10-05 10:41:39 [32minfo[39m: [9b78833a-819a-4f9c-8029-c423318ad1cd] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-05 10:41:39 [32minfo[39m: [fc5b8ce7-0858-4073-898c-c407287bc841] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-05 10:41:39 [32minfo[39m: [9141afd0-4fe8-4f3b-b37f-82d3035af763] Incoming request: GET /api/v1/auth/me
+2026-10-05 10:41:39 [32minfo[39m: [8f57a90f-10fe-434d-96ef-fc7bd3eca668] Incoming request: GET /api/v1/auth/me
+2026-10-05 10:41:39 [32minfo[39m: [e9741e98-ff09-405a-9132-d99df99f4bf2] Incoming request: POST /api/v1/auth/change-password
+2026-10-05 10:41:39 [32minfo[39m: [05e78352-5f44-4126-bebb-bd5f9b3fda9d] Incoming request: POST /api/v1/auth/change-password
+2026-10-05 10:41:39 [32minfo[39m: [5d33c04a-c6d4-411c-9ca4-68e837c38ec6] Incoming request: POST /api/v1/auth/logout
+2026-10-05 10:41:39 [32minfo[39m: [bfad2c0a-7d8d-4c42-9767-90db6a00bb09] Incoming request: POST /api/v1/auth/logout
+2026-10-05 10:41:39 [32minfo[39m: Stripe customer created on-demand for user user_buyer_123: cus_stripe_on_demand_999
+2026-10-05 10:41:39 [32minfo[39m: [8af0dafb-083b-415b-aa83-509f760014f3] Incoming request: POST /api/v1/auth/register
+2026-10-05 10:41:39 [32minfo[39m: [0e7c08f3-5b57-47e7-abf9-bc1deadfc782] Incoming request: POST /api/v1/auth/register
+2026-10-05 10:41:39 [32minfo[39m: [c9e7b359-bdca-407b-ace2-db7d5666b1b3] Incoming request: POST /api/v1/user/create-user
+2026-10-05 10:44:02 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-05 10:44:02 [32minfo[39m: [9baa2e13-79fd-4358-b247-b01257c07c29] Incoming request: GET /api/v1/categories
+2026-10-05 10:44:02 [32minfo[39m: [cb95526f-181d-4e9c-ba08-5a15751697e5] Incoming request: GET /api/v1/categories/living-your-magical-life-videos
+2026-10-05 10:44:02 [32minfo[39m: [758ca773-acca-4d19-9fb9-95d557bd0f9e] Incoming request: GET /api/v1/categories/unknown-slug
+2026-10-05 10:44:02 [32minfo[39m: [4c2f9954-964c-4a8e-844b-9aca6df07e32] Incoming request: POST /api/v1/categories
+2026-10-05 10:44:02 [32minfo[39m: [aeaadf9e-4832-4a46-ac70-0581070b0867] Incoming request: GET /api/v1/catalog-items?categorySlug=living-your-magical-life-videos
+2026-10-05 10:44:02 [32minfo[39m: [53c089f3-36bf-433e-9bff-4ed0fa8d96f8] Incoming request: GET /api/v1/catalog-items/item_123
+2026-10-05 10:44:02 [32minfo[39m: [ec0136f7-b598-4af2-b6b5-7a826c764ad1] Incoming request: GET /api/v1/catalog-items/non-existent-id
+2026-10-05 10:50:18 [32minfo[39m: 🛡️ Sentry Error Tracking & APM initialized successfully.
+2026-10-05 10:50:18 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-05 10:50:19 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-05 10:50:19 [32minfo[39m: [4daccb82-fd60-4579-b54e-2b752dbb779e] Incoming request: GET /api/v1/categories
+2026-10-05 10:50:19 [32minfo[39m: [b91ce911-d197-4a09-a6fc-b4032040df91] Incoming request: GET /api/v1/categories/living-your-magical-life-videos
+2026-10-05 10:50:19 [32minfo[39m: [41d2ea5d-2a67-4c2c-8ca7-6d1c740844bc] Incoming request: GET /api/v1/categories/unknown-slug
+2026-10-05 10:50:19 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-05 10:50:19 [32minfo[39m: [8c563363-d7d1-4ba4-ac16-35b268fb70d0] Incoming request: POST /api/v1/categories
+2026-10-05 10:50:19 [32minfo[39m: [1b2fb91b-6284-4a34-ae3b-1a3646e94a23] Incoming request: GET /api/v1/catalog-items?categorySlug=living-your-magical-life-videos
+2026-10-05 10:50:19 [32minfo[39m: [dd3a0c5a-e08f-42c2-85c6-787963d684f6] Incoming request: GET /api/v1/catalog-items/item_123
+2026-10-05 10:50:19 [32minfo[39m: [70f5a950-c932-458b-9a26-80a23522cd92] Incoming request: GET /api/v1/catalog-items/non-existent-id
+2026-10-05 10:50:19 [32minfo[39m: [b389dfee-1a6c-40b1-9a02-447c0ee4004b] Incoming request: GET /api/v1/auth/me
+2026-10-05 10:50:19 [32minfo[39m: [5def21cd-c1a0-429f-9595-51d7b2d15c38] Incoming request: GET /api/v1/auth/me
+2026-10-05 10:50:19 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-05 10:50:19 [32minfo[39m: [ad701e0a-f40e-4758-a9f3-7ae14b337ebd] Incoming request: POST /api/v1/auth/login
+2026-10-05 10:50:19 [32minfo[39m: [3488b40e-329f-4f07-ab05-e0823c78d326] Incoming request: POST /api/v1/auth/login
+2026-10-05 10:50:19 [32minfo[39m: [45c77e51-4f88-4a64-8be9-7fa9b6166d4f] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-05 10:50:19 [32minfo[39m: [54b43f75-271b-493f-b4df-bfef7321708d] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-05 10:50:19 [32minfo[39m: [1d5bf192-2487-43a8-ba59-2d1788705b6c] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-05 10:50:19 [32minfo[39m: [06661fb0-b79b-4be0-bb6f-1251fefffef6] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-05 10:50:19 [32minfo[39m: [f1d97f17-8ebd-4a74-b0fd-431bd433daad] Incoming request: POST /api/v1/auth/reset-password
+2026-10-05 10:50:19 [32minfo[39m: [53f5fdf5-8d1a-4e12-87cc-0b4dcd9605b2] Incoming request: POST /api/v1/auth/reset-password
+2026-10-05 10:50:19 [32minfo[39m: [ed4e7ad1-dd66-466b-b751-0fcb76a07251] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-05 10:50:19 [32minfo[39m: [6b34f2a0-106f-4329-9b05-1c1d4db5f7ce] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-05 10:50:19 [32minfo[39m: [95c70b71-2e9a-45c8-9a33-e8f1d5a804a4] Incoming request: GET /api/v1/auth/me
+2026-10-05 10:50:19 [32minfo[39m: [85466e29-dffd-4153-9c5d-fdcf821508d1] Incoming request: GET /api/v1/auth/me
+2026-10-05 10:50:19 [32minfo[39m: [df12812d-61c8-459c-9d49-83607729e2dc] Incoming request: POST /api/v1/auth/change-password
+2026-10-05 10:50:19 [32minfo[39m: [250ee4a6-21e3-4ef5-810b-048f54da4486] Incoming request: POST /api/v1/auth/change-password
+2026-10-05 10:50:19 [32minfo[39m: [598dde14-e3af-4053-bcc7-540caa8f30f9] Incoming request: POST /api/v1/auth/logout
+2026-10-05 10:50:19 [32minfo[39m: [07b82a41-ab15-4f9d-99bf-6f6f77905c31] Incoming request: POST /api/v1/auth/logout
+2026-10-05 10:50:20 [32minfo[39m: Stripe customer created on-demand for user user_buyer_123: cus_stripe_on_demand_999
+2026-10-05 10:50:20 [32minfo[39m: [60e9bdfc-4208-485f-bc03-a79e427c44e1] Incoming request: POST /api/v1/auth/register
+2026-10-05 10:50:20 [32minfo[39m: [7d72c483-3696-43bb-826f-9ecc9f84c068] Incoming request: POST /api/v1/auth/register
+2026-10-05 10:50:20 [32minfo[39m: [6e609c84-cd08-4f7a-803a-8c96c1abf9f3] Incoming request: POST /api/v1/user/create-user
+2026-10-05 12:59:07 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-05 12:59:08 [32minfo[39m: Server is running on port 8000
+2026-10-05 12:59:08 [32minfo[39m: Email worker started
+2026-10-06 10:08:39 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-06 10:08:39 [32minfo[39m: Server is running on port 8000
+2026-10-06 10:08:39 [32minfo[39m: Email worker started
+2026-10-07 12:18:04 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-07 12:18:04 [32minfo[39m: Server is running on port 8000
+2026-10-07 12:18:04 [32minfo[39m: Email worker started
+2026-10-07 12:23:20 [32minfo[39m: [5ae1c2b2-eb56-495a-afa1-a4f8613ac1f1] Incoming request: POST /api/v1/auth/login
+2026-10-07 12:24:08 [32minfo[39m: [3db94359-6c21-4929-83b2-4d15df1820d6] Incoming request: POST /api/v1/auth/login
+2026-10-07 12:24:12 [32minfo[39m: [95eb90fa-7123-409f-a0bd-583d71cdb8e8] Incoming request: GET /api/v1/categories
+2026-10-07 12:24:12 [32minfo[39m: [d7d5e91a-25b1-4b4e-9ae5-5ffd3a52eaf2] Incoming request: GET /api/v1/categories
+2026-10-07 12:24:25 [32minfo[39m: [f5f33674-646f-4420-ac42-0d4859a74b8c] Incoming request: GET /api/v1/categories
+2026-10-07 12:24:25 [32minfo[39m: [177b5245-4254-4545-88e2-7c60ce899abc] Incoming request: GET /api/v1/categories
+2026-10-07 12:24:35 [32minfo[39m: [167f709b-e935-4786-90fe-53d826dfb967] Incoming request: GET /api/v1/categories
+2026-10-07 12:24:43 [32minfo[39m: [1e1a1d81-53b1-4268-be25-8d3b4907d0c3] Incoming request: GET /api/v1/categories
+2026-10-07 12:26:09 [32minfo[39m: [a69c8abf-babc-4c3a-b23b-f14967de60ea] Incoming request: GET /api/v1/categories
+2026-10-07 12:26:09 [32minfo[39m: [9d708293-a1b6-43c8-8a11-f2cf7a21e110] Incoming request: GET /api/v1/categories
+2026-10-07 12:26:33 [32minfo[39m: [6925bd37-f75e-4167-84dd-ab80f9ab55bb] Incoming request: PATCH /api/v1/categories/cmuqkdxfm0006i11csrg8n07c
+2026-10-07 12:26:48 [32minfo[39m: [30493810-697a-462d-878b-2922da859dfa] Incoming request: PATCH /api/v1/categories/cmuqkdxfm0006i11csrg8n07c
+2026-10-07 12:27:19 [32minfo[39m: [f2e1b98e-e02c-42fe-90d0-46ea64a3c977] Incoming request: GET /api/v1/categories/cmuqkdxfm0006i11csrg8n07c
+2026-10-07 12:27:20 [32minfo[39m: [3bbdeab5-de26-4d37-8fa3-7c438cb5a748] Incoming request: GET /favicon.ico
+2026-10-07 12:34:08 [32minfo[39m: [abbee663-cdf3-4b1b-b11b-e835aabd225f] Incoming request: PATCH /api/v1/categories/cmuqkdwug0003i11c40c7327t
+2026-10-07 12:35:49 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-07 12:35:49 [32minfo[39m: Server is running on port 8000
+2026-10-07 12:35:49 [32minfo[39m: Email worker started
+2026-10-07 12:36:01 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-07 12:36:01 [32minfo[39m: Server is running on port 8000
+2026-10-07 12:36:01 [32minfo[39m: Email worker started
+2026-10-07 12:42:59 [32minfo[39m: 🛡️ Sentry Error Tracking & APM initialized successfully.
+2026-10-07 12:42:59 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-07 12:43:00 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-07 12:43:00 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-07 12:43:00 [32minfo[39m: [1beab80c-9083-4e46-a0df-c74fbdbcccea] Incoming request: GET /api/v1/categories
+2026-10-07 12:43:00 [32minfo[39m: [8e3c27b4-686a-42fb-a80b-2c99fb71a7ad] Incoming request: GET /api/v1/auth/me
+2026-10-07 12:43:00 [32minfo[39m: [c1d011b9-2665-41dc-bf04-11a552f26e9b] Incoming request: GET /api/v1/categories/living-your-magical-life-videos
+2026-10-07 12:43:00 [32minfo[39m: [4332042a-24fb-47f2-8a92-f284aeff713f] Incoming request: GET /api/v1/categories/unknown-slug
+2026-10-07 12:43:00 [32minfo[39m: [b13c97c2-382e-4149-8e03-00b644cc767c] Incoming request: GET /api/v1/auth/me
+2026-10-07 12:43:00 [32minfo[39m: [add61729-4149-4b66-b922-8137e3e0031f] Incoming request: POST /api/v1/categories
+2026-10-07 12:43:00 [32minfo[39m: [cdcdb0fd-1bdf-418c-884e-8ad3aa046e1c] Incoming request: GET /api/v1/catalog-items?categorySlug=living-your-magical-life-videos
+2026-10-07 12:43:00 [32minfo[39m: [f8a2a17b-1ee2-425a-95bb-083b460472bf] Incoming request: GET /api/v1/catalog-items/item_123
+2026-10-07 12:43:00 [32minfo[39m: [6d09fea7-d9b4-4343-a52f-d6a2fdc5a23b] Incoming request: GET /api/v1/catalog-items/non-existent-id
+2026-10-07 12:43:00 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-07 12:43:00 [32minfo[39m: [82133686-cdd7-4cb3-b602-31cf0eeb8be4] Incoming request: POST /api/v1/auth/login
+2026-10-07 12:43:00 [32minfo[39m: [ed3c524f-7564-404c-8338-22d2c480eb10] Incoming request: POST /api/v1/auth/login
+2026-10-07 12:43:00 [32minfo[39m: [b1380dd0-c163-4af9-8c6a-7ec5b2400633] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-07 12:43:00 [32minfo[39m: [41a7a9d7-62fd-40e0-bceb-ad281500e064] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-07 12:43:00 [32minfo[39m: [8fd782d6-5043-4cf7-96e3-bf6dd16f7e4c] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-07 12:43:00 [32minfo[39m: [527feca1-812f-42a9-ad0c-5da88d28de94] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-07 12:43:00 [32minfo[39m: [1b500c0d-fbe2-414b-9caa-4b1456d8e27f] Incoming request: POST /api/v1/auth/reset-password
+2026-10-07 12:43:00 [32minfo[39m: [c4b8495c-40cb-41d7-984f-ecb0a3e7b567] Incoming request: POST /api/v1/auth/reset-password
+2026-10-07 12:43:00 [32minfo[39m: [f9a21631-7eeb-4804-a5e4-ba0a79caff58] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-07 12:43:00 [32minfo[39m: [a3b0a63b-e936-4219-9d89-acf6dd8d76e5] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-07 12:43:00 [32minfo[39m: [f58d094f-1717-4fa4-b872-9843c8c07dd4] Incoming request: GET /api/v1/auth/me
+2026-10-07 12:43:00 [32minfo[39m: [0edc49b6-6073-4053-8584-9f758806b93a] Incoming request: GET /api/v1/auth/me
+2026-10-07 12:43:00 [32minfo[39m: [d6ad6ef7-f3cd-4e42-ab3b-8f08c9ec2346] Incoming request: POST /api/v1/auth/change-password
+2026-10-07 12:43:00 [32minfo[39m: [771f09b7-df22-4e5e-8ecf-e5880a99b5eb] Incoming request: POST /api/v1/auth/change-password
+2026-10-07 12:43:00 [32minfo[39m: [c80108ef-e770-45a6-ac07-0fa319204c59] Incoming request: POST /api/v1/auth/logout
+2026-10-07 12:43:00 [32minfo[39m: [ecf81343-1f90-4811-a9ad-96e93868527e] Incoming request: POST /api/v1/auth/logout
+2026-10-07 12:43:01 [32minfo[39m: Stripe customer created on-demand for user user_buyer_123: cus_stripe_on_demand_999
+2026-10-07 12:43:01 [32minfo[39m: [17666c05-e853-4056-ad6f-c04928bcede3] Incoming request: POST /api/v1/auth/register
+2026-10-07 12:43:01 [32minfo[39m: [9f5f0861-32b4-4028-85c1-3f7ccd9e8dcd] Incoming request: POST /api/v1/auth/register
+2026-10-07 12:43:01 [32minfo[39m: [bd82e165-5bbb-42b9-99e0-c916a0867835] Incoming request: POST /api/v1/user/create-user
+2026-10-07 12:44:10 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-07 12:44:10 [32minfo[39m: Server is running on port 8000
+2026-10-07 12:44:10 [32minfo[39m: Email worker started
+2026-10-07 12:44:36 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-07 12:44:36 [32minfo[39m: Server is running on port 8000
+2026-10-07 12:44:36 [32minfo[39m: Email worker started
+2026-10-07 12:50:23 [32minfo[39m: 🛡️ Sentry Error Tracking & APM initialized successfully.
+2026-10-07 12:50:23 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-07 12:50:24 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-07 12:50:24 [32minfo[39m: [77ed917c-1921-4435-b109-141e0f15f4ab] Incoming request: GET /api/v1/categories
+2026-10-07 12:50:24 [32minfo[39m: [7d851aa3-f9e3-47fd-b8eb-c1f521035aa8] Incoming request: GET /api/v1/categories/living-your-magical-life-videos
+2026-10-07 12:50:24 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-07 12:50:24 [32minfo[39m: [bf50d424-04b5-4a08-a645-2b6dd4cd8b36] Incoming request: GET /api/v1/categories/unknown-slug
+2026-10-07 12:50:24 [32minfo[39m: [b3319136-6d4e-4486-8569-d64834e25515] Incoming request: POST /api/v1/categories
+2026-10-07 12:50:24 [32minfo[39m: [63a31e83-cc1d-4923-8de8-b9de5e2a5af9] Incoming request: GET /api/v1/catalog-items?categorySlug=living-your-magical-life-videos
+2026-10-07 12:50:24 [32minfo[39m: [199ede16-b225-4fa2-9c10-25c5fe67c6af] Incoming request: GET /api/v1/auth/me
+2026-10-07 12:50:24 [32minfo[39m: [9f41366c-2ea2-40d9-8fac-35d437a610c9] Incoming request: GET /api/v1/catalog-items/item_123
+2026-10-07 12:50:24 [32minfo[39m: [8bfb7206-2fa2-45bb-bf45-1490e2a3152b] Incoming request: GET /api/v1/catalog-items/non-existent-id
+2026-10-07 12:50:24 [32minfo[39m: [7a4cb2a5-8edc-4a58-b532-95c58e8b6e4f] Incoming request: GET /api/v1/auth/me
+2026-10-07 12:50:24 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-10-07 12:50:24 [32minfo[39m: [a7ffd194-7751-4031-83d8-73bb1e6ddef0] Incoming request: POST /api/v1/auth/login
+2026-10-07 12:50:24 [32minfo[39m: [e7554b4f-6a0d-4140-81f8-7256bf4c5d32] Incoming request: POST /api/v1/auth/login
+2026-10-07 12:50:24 [32minfo[39m: [59fefe4b-95ec-4dfb-891c-67c3e8bdeb9f] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-07 12:50:24 [32minfo[39m: [0ffee0b1-1365-416b-860c-0ee351c05f89] Incoming request: POST /api/v1/auth/verify-otp
+2026-10-07 12:50:24 [32minfo[39m: [b7409e6b-f061-4d2c-a909-ecaf2301d09b] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-07 12:50:24 [32minfo[39m: [8a17ec85-0264-4551-b2c6-78d73b562ec2] Incoming request: POST /api/v1/auth/forgot-password
+2026-10-07 12:50:24 [32minfo[39m: [d3da2dcb-a474-4cd6-a36d-b8efa2ec83bc] Incoming request: POST /api/v1/auth/reset-password
+2026-10-07 12:50:24 [32minfo[39m: [7844f9d0-eaca-4943-8dfb-8b1b8bce70ba] Incoming request: POST /api/v1/auth/reset-password
+2026-10-07 12:50:24 [32minfo[39m: [b10b5eab-9f84-4f39-bbef-d1a7fcb2f730] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-07 12:50:24 [32minfo[39m: [03fd3f82-7f3f-42d0-b6c1-51cef8020675] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-07 12:50:24 [32minfo[39m: [931d9e5e-a446-4d56-91a0-48a3b4d9f5f5] Incoming request: GET /api/v1/auth/me
+2026-10-07 12:50:24 [32minfo[39m: [e93046d8-a71e-450b-b3ca-7232913bd250] Incoming request: GET /api/v1/auth/me
+2026-10-07 12:50:24 [32minfo[39m: [93fba38a-a84b-434c-8ff6-7812b87be8b3] Incoming request: POST /api/v1/auth/change-password
+2026-10-07 12:50:24 [32minfo[39m: [2efb215f-b4b3-4410-9cdb-03e09e0c9f59] Incoming request: POST /api/v1/auth/change-password
+2026-10-07 12:50:24 [32minfo[39m: [ce77d56f-6e8b-4cc4-980b-86151d96f0f8] Incoming request: POST /api/v1/auth/logout
+2026-10-07 12:50:24 [32minfo[39m: [ee9c14e5-6371-4183-a996-2f0d9f9825a8] Incoming request: POST /api/v1/auth/logout
+2026-10-07 12:50:24 [32minfo[39m: Stripe customer created on-demand for user user_buyer_123: cus_stripe_on_demand_999
+2026-10-07 12:50:24 [32minfo[39m: [9b90f0d8-9b86-4b16-a553-8060ddd0af6f] Incoming request: POST /api/v1/auth/register
+2026-10-07 12:50:24 [32minfo[39m: [dc3326ab-66dd-47d6-aaa9-81101945d3af] Incoming request: POST /api/v1/auth/register
+2026-10-07 12:50:24 [32minfo[39m: [efd4a202-20d5-4cb2-8e02-e0c6cd855c91] Incoming request: POST /api/v1/user/create-user
+2026-10-07 13:44:16 [32minfo[39m: [afd8d8a5-ff71-421b-8ebf-71c2dcf04877] Incoming request: PATCH /api/v1/categories/cmuqkdwug0003i11c40c7327t
+2026-10-07 13:44:21 [32minfo[39m: [eb0c5939-cffd-4c29-9d07-cecfa7ea605c] Incoming request: GET /api/v1/categories
+2026-10-07 13:44:25 [32minfo[39m: [48a26ec9-fcdc-4317-ad38-5c3a895bb2f4] Incoming request: GET /api/v1/categories
+2026-10-07 13:44:35 [32minfo[39m: [2372091e-0951-4cc0-b28c-6e33ebc2ded6] Incoming request: PATCH /api/v1/categories/cmuqkdwug0003i11c40c7327t
+2026-10-07 13:44:40 [32minfo[39m: [aaa56845-fb97-4403-bbd1-69cb1da2cd45] Incoming request: GET /api/v1/categories
+2026-10-07 14:06:06 [32minfo[39m: [bdba06b2-a244-4a21-bb13-487a1813a984] Incoming request: GET /api/v1/categories
+2026-10-07 14:06:13 [32minfo[39m: [02c3627d-bd1c-4407-9f1c-a781dd3d5daf] Incoming request: GET /api/v1/categories
+2026-10-07 14:06:13 [32minfo[39m: [b4587a7b-b85a-4d74-a8bc-698fdc2b0ad2] Incoming request: GET /api/v1/categories
+2026-10-07 14:07:14 [32minfo[39m: [7a7735a2-a099-46db-80a5-8468e442bf89] Incoming request: GET /api/v1/categories
+2026-10-07 14:07:14 [32minfo[39m: [2ec2d9ea-0e9d-4d0c-ad08-1dd4e476e671] Incoming request: GET /api/v1/categories
+2026-10-07 14:07:21 [32minfo[39m: [5b19ce7d-d68d-4c18-906d-cddfdbc6e7f7] Incoming request: PATCH /api/v1/categories/cmuqkdwug0003i11c40c7327t
+2026-10-07 14:07:22 [32minfo[39m: [81715e91-0248-4e46-a9e9-e26df3a63ddc] Incoming request: POST /api/v1/auth/refresh-token
+2026-10-07 14:07:45 [32minfo[39m: [3c88a45d-729f-4566-a94e-5d32d8a16e33] Incoming request: POST /api/v1/auth/login
+2026-10-07 14:07:48 [32minfo[39m: [cda7e92e-eb22-42a6-a9cf-46caefe14bd1] Incoming request: GET /api/v1/categories
+2026-10-07 14:07:48 [32minfo[39m: [8a56660a-1cfd-4719-b7b2-bd8461d13eb8] Incoming request: GET /api/v1/categories
+2026-10-07 14:07:57 [32minfo[39m: [f04557dc-5ddd-4e85-82c7-1ff9f6d6317b] Incoming request: PATCH /api/v1/categories/cmuqkdwug0003i11c40c7327t
+2026-10-07 14:55:40 [33mwarn[39m: SIGINT received. Starting graceful shutdown...
+2026-11-02 08:36:38 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-02 08:36:38 [32minfo[39m: Server is running on port 8000
+2026-11-02 08:36:38 [32minfo[39m: Email worker started
+2026-11-02 08:36:58 [32minfo[39m: [10002651-ad6b-4448-b25d-033cc364aca4] Incoming request: GET /api/v1/categories
+2026-11-02 08:36:59 [32minfo[39m: [5d666ec6-fe95-4ab4-bd5a-e5bdfb2d0311] Incoming request: GET /api/v1/categories
+2026-11-02 08:37:03 [32minfo[39m: [18e74640-437f-4514-8a65-bd9b3ca25830] Incoming request: GET /api/v1/categories
+2026-11-02 08:37:03 [32minfo[39m: [f00d7cb1-bd51-4652-9abc-c84b5acb23ff] Incoming request: GET /api/v1/categories
+2026-11-02 09:43:47 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-02 09:43:47 [32minfo[39m: Server is running on port 8000
+2026-11-02 09:43:47 [32minfo[39m: Email worker started
+2026-11-02 12:43:39 [32minfo[39m: [f4e40e8e-f802-4683-882c-68582d55098e] Incoming request: GET /tickets
+2026-11-02 12:43:39 [32minfo[39m: [4a2bd726-9ddf-40c6-bae4-85f691321a8b] Incoming request: GET /favicon.ico
+2026-11-02 12:44:22 [32minfo[39m: [0d026bbe-277b-4bb1-b3b4-84fce76c472f] Incoming request: GET /health
+2026-11-02 12:56:38 [32minfo[39m: [a6e1b7f0-e729-4e2e-a1ac-7a5780d6b1d5] Incoming request: GET /tickets
+2026-11-02 13:01:32 [32minfo[39m: [b1519cf1-9a22-44ce-a99c-c931cc7763fb] Incoming request: GET /tickets

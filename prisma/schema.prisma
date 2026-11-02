@@ -18,7 +18,16 @@ enum UserStatus {
   SUSPENDED
   DELETED
 }
+enum SubdivisionType {
+  WORKSHOP_AND_SEMINARS
+  LIVE_EVENTS
+}
 
+enum MediaType {
+  VIDEO
+  AUDIO
+  SESSION
+}
 model User {
   id String @id @default(cuid())
 
@@ -87,4 +96,39 @@ model Test {
   updatedAt DateTime @updatedAt
 
   @@map("tests")
+}
+
+model Category {
+  id           String          @id @default(cuid())
+  name         String          @unique
+  slug         String          @unique
+  subdivision  SubdivisionType
+  subtitle     String?
+  description  String          @db.Text
+  imageUrl     String?
+  displayOrder Int             @default(0)
+  items        CatalogItem[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  @@index([subdivision, displayOrder])
+  @@map("categories")
+}
+model CatalogItem {
+  id           String      @id @default(cuid())
+  categoryId   String
+  category     Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  title        String
+  slug         String      @unique
+  mediaType    MediaType   @default(VIDEO)
+  subtitle     String?
+  description  String?     @db.Text
+  imageUrl     String?
+  price        Float?
+  buyUrl       String?
+  displayOrder Int         @default(0)
+  isPublished  Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  @@index([categoryId, displayOrder])
+  @@map("catalog_items")
 }

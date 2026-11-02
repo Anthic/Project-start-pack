@@ -50,6 +50,7 @@ vi.mock("../src/helpers/emailSender/emailSender", () => ({
 describe("Bug Fixes Verification Suite", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    config.stripe.stripe_secret_key = "sk_test_mock_secret_key";
   });
 
   // ── Fix 1: Bearer Token Parsing & GlobalErrorHandler ─────────────────────────

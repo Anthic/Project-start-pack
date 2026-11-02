@@ -11,3 +11,5 @@ coverage
 .env.docker
 !.env.example
 !.env.docker.example
+.agent
+.client-requirements
