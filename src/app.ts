@@ -19,15 +19,16 @@ import { createBullBoard } from "@bull-board/api";
 import { BullMQAdapter } from "@bull-board/api/bullMQAdapter";
 import { ExpressAdapter } from "@bull-board/express";
 import { emailQueue } from "./config/queue";
-const app: Application = express();
+import { OrderController } from "./app/modules/Order/order.controller";
 
+const app: Application = express();
+app.set("trust proxy", 1);
 // Initialize Sentry error tracking early
 initSentry();
 
 const allowedOrigins = process.env.ALLOWED_ORIGINS
   ? process.env.ALLOWED_ORIGINS.split(",")
   : ["http://localhost:3000", "http://localhost:3001"];
-
 
 export const corsOptions = {
   origin: (
@@ -41,13 +42,22 @@ export const corsOptions = {
     }
   },
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
-  allowedHeaders: ["Content-Type", "Authorization"],
+  allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
   credentials: true,
 };
 
 // Middleware setup
 app.use(helmet());
 app.use(cors(corsOptions));
+
+//stripe webhook : raw body, express.json() er AGE
+app.post(
+  "/api/v1/orders/stripe/webhook",
+  express.raw({
+    type: "application/json",
+  }),
+  OrderController.stripeWebhook
+);
 app.use(cookieParser());
 app.use(express.json());
 app.use(bodyParser.json());
@@ -101,7 +111,8 @@ app.get("/health", async (req, res) => {
       .then(() => "healthy")
       .catch(() => "unhealthy");
 
-    const redisCheck = await redisClient.ping()
+    const redisCheck = await redisClient
+      .ping()
       .then((pong) => (pong === "PONG" ? "healthy" : "unhealthy"))
       .catch(() => "unhealthy");
 

@@ -711,3 +711,54 @@ The table `public.users` does not exist in the current database. {"code":"P2021"
 2026-11-02 12:44:22 [32minfo[39m: [0d026bbe-277b-4bb1-b3b4-84fce76c472f] Incoming request: GET /health
 2026-11-02 12:56:38 [32minfo[39m: [a6e1b7f0-e729-4e2e-a1ac-7a5780d6b1d5] Incoming request: GET /tickets
 2026-11-02 13:01:32 [32minfo[39m: [b1519cf1-9a22-44ce-a99c-c931cc7763fb] Incoming request: GET /tickets
+2026-11-02 14:17:10 [32minfo[39m: 🛡️ Sentry Error Tracking & APM initialized successfully.
+2026-11-02 14:17:10 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-02 14:17:11 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-02 14:17:11 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-02 14:17:11 [32minfo[39m: [84c7ec6e-f420-437d-8486-53681c4f1258] Incoming request: GET /api/v1/categories
+2026-11-02 14:17:11 [32minfo[39m: [bd97cc70-e9f8-4e9d-a6ec-b52f9fa6fbc6] Incoming request: GET /api/v1/auth/me
+2026-11-02 14:17:11 [32minfo[39m: [edd6d422-5322-4468-aa00-fc956c9b3e6e] Incoming request: GET /api/v1/categories/living-your-magical-life-videos
+2026-11-02 14:17:11 [32minfo[39m: [c886d804-bee6-4054-8c38-ed6b2c43b5e9] Incoming request: GET /api/v1/categories/unknown-slug
+2026-11-02 14:17:11 [32minfo[39m: [d5ad9488-71eb-49cc-91e9-f1eb7c00253d] Incoming request: GET /api/v1/auth/me
+2026-11-02 14:17:11 [32minfo[39m: [60fcab3a-0bd6-4900-86ff-445b2552802e] Incoming request: POST /api/v1/categories
+2026-11-02 14:17:11 [32minfo[39m: [a1d951d2-8fa1-46d6-89a5-6136f604b025] Incoming request: GET /api/v1/catalog-items?categorySlug=living-your-magical-life-videos
+2026-11-02 14:17:11 [32minfo[39m: [b1c71b94-6ced-4797-8d89-a589e56d02a3] Incoming request: GET /api/v1/catalog-items/item_123
+2026-11-02 14:17:11 [32minfo[39m: [a1e8d084-763c-4d81-b8c9-230c266077fe] Incoming request: GET /api/v1/catalog-items/non-existent-id
+2026-11-02 14:17:11 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-02 14:17:11 [32minfo[39m: [9be16867-b8fa-4c46-9f3e-9db3d8e254a8] Incoming request: POST /api/v1/auth/login
+2026-11-02 14:17:11 [32minfo[39m: [7a36a21a-a887-40f3-930b-9795d78ad113] Incoming request: POST /api/v1/auth/login
+2026-11-02 14:17:11 [32minfo[39m: [874dcbce-a6d6-4ea3-a5f5-af314ddb0158] Incoming request: POST /api/v1/auth/verify-otp
+2026-11-02 14:17:11 [32minfo[39m: [da563b72-6eb6-44e3-be86-6d9a7ea9ae78] Incoming request: POST /api/v1/auth/verify-otp
+2026-11-02 14:17:11 [32minfo[39m: [156a5410-4873-4cd4-892a-068c5bb42c4a] Incoming request: POST /api/v1/auth/forgot-password
+2026-11-02 14:17:11 [32minfo[39m: [ccf9bdae-bfcf-44f0-bf2a-ff4d23852be5] Incoming request: POST /api/v1/auth/forgot-password
+2026-11-02 14:17:11 [32minfo[39m: [da288526-adbd-4491-a79e-b522cfaea40b] Incoming request: POST /api/v1/auth/reset-password
+2026-11-02 14:17:11 [32minfo[39m: [2c13dee9-9f60-42e4-afd1-2570b9cb605d] Incoming request: POST /api/v1/auth/reset-password
+2026-11-02 14:17:11 [32minfo[39m: [593d845a-8f15-42a8-b87c-149fdc82d617] Incoming request: POST /api/v1/auth/refresh-token
+2026-11-02 14:17:11 [32minfo[39m: [8654e026-3e6e-4310-b6eb-b7ac12939926] Incoming request: POST /api/v1/auth/refresh-token
+2026-11-02 14:17:11 [32minfo[39m: [7c787732-282c-43f2-ad0b-c58ae2b44cdf] Incoming request: GET /api/v1/auth/me
+2026-11-02 14:17:11 [32minfo[39m: [2ff3880b-80d1-40bb-b027-fa4bb0d485c0] Incoming request: GET /api/v1/auth/me
+2026-11-02 14:17:11 [32minfo[39m: [be506dc8-e106-4341-951a-4b944c598593] Incoming request: POST /api/v1/auth/change-password
+2026-11-02 14:17:11 [32minfo[39m: [a57391e2-1491-4ed0-a840-8fce70dba770] Incoming request: POST /api/v1/auth/change-password
+2026-11-02 14:17:11 [32minfo[39m: [6da67d78-fdca-44a1-9d8a-d464f6f41660] Incoming request: POST /api/v1/auth/logout
+2026-11-02 14:17:11 [32minfo[39m: [33dd3a82-80d7-4078-af87-ea3ad9d71b35] Incoming request: POST /api/v1/auth/logout
+2026-11-02 14:17:12 [32minfo[39m: Stripe customer created on-demand for user user_buyer_123: cus_stripe_on_demand_999
+2026-11-02 14:17:12 [32minfo[39m: [fd858556-b823-44c6-ae6f-9bd19c861d7c] Incoming request: POST /api/v1/auth/register
+2026-11-02 14:17:12 [32minfo[39m: [d6dd2238-b110-47e5-ae41-db6cc2ccd0c7] Incoming request: POST /api/v1/auth/register
+2026-11-02 14:17:12 [32minfo[39m: [9071160e-67fa-4c08-9b5e-7f2a4da3b1e0] Incoming request: POST /api/v1/user/create-user
+2026-11-02 15:36:04 [32minfo[39m: [d7b473af-6e8f-4cae-9da6-b2c800e97f9f] Incoming request: GET /tickets
+2026-11-02 15:36:19 [32minfo[39m: [f4f6c72f-098d-4428-a806-747a486c8c11] Incoming request: GET /tickets
+2026-11-02 15:36:20 [32minfo[39m: [e1f244e6-9bb8-491f-97ff-49bc1ce7b5d3] Incoming request: GET /tickets
+2026-11-02 15:37:25 [32minfo[39m: [3f3b8306-3683-496b-a46b-5aa27afc205d] Incoming request: GET /tickets
+2026-11-02 15:37:25 [32minfo[39m: [127154dc-ca33-42e5-b3d3-d54ee33b6079] Incoming request: GET /tickets
+2026-11-02 15:37:30 [32minfo[39m: [647f13d2-7b07-4446-aea8-50091e278ab8] Incoming request: GET /tickets
+2026-11-02 15:37:32 [32minfo[39m: [1ed1f8d5-8353-42ba-b056-c72244b55a65] Incoming request: GET /tickets
+2026-11-02 15:39:11 [32minfo[39m: [077bba16-dcd1-44a9-92df-1a45ff4a1691] Incoming request: GET /tickets
+2026-11-02 15:39:26 [32minfo[39m: [8381a83e-7607-4724-9fdf-98d1a4ab5f72] Incoming request: GET /tickets
+2026-11-02 15:39:31 [32minfo[39m: [a15d4e6f-1919-4e34-8e4a-1820098b4dbc] Incoming request: GET /health
+2026-11-02 15:39:36 [32minfo[39m: [ab592915-c1f5-42ab-98cf-eeaf06d3d7af] Incoming request: GET /tickets
+2026-11-02 15:39:36 [32minfo[39m: [0bd24b47-075c-417a-ba5e-8cff04aceb4e] Incoming request: GET /docs
+2026-11-02 15:40:15 [33mwarn[39m: SIGINT received. Starting graceful shutdown...
+2026-11-04 15:26:55 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-04 15:26:55 [32minfo[39m: Server is running on port 8000
+2026-11-04 15:26:55 [32minfo[39m: Email worker started
+2026-11-04 15:27:00 [33mwarn[39m: SIGINT received. Starting graceful shutdown...

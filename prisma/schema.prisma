@@ -28,6 +28,31 @@ enum MediaType {
   AUDIO
   SESSION
 }
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FULFILLED
+  FAILED
+  EXPIRED
+  REVIEW
+  REFUNDED
+  DISPUTED
+}
+
+enum PaymentProvider {
+  STRIPE
+  PAYPAL
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+
 model User {
   id String @id @default(cuid())
 
@@ -48,14 +73,14 @@ model User {
   otp          String?
   otpExpiresAt DateTime?
   isVerified   Boolean   @default(false)
-
+ 
   stripeCustomerId String?
   provider         String?
   sessions         Session[]
   auditLogs        AuditLog[]
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
-
+  orders            Order[]
   @@map("users")
 }
 
@@ -125,10 +150,106 @@ model CatalogItem {
   imageUrl     String?
   price        Float?
   buyUrl       String?
+  orderItems   OrderItem[]
   displayOrder Int         @default(0)
   isPublished  Boolean     @default(true)
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
   @@index([categoryId, displayOrder])
   @@map("catalog_items")
+}
+
+model Order {
+  id                String           @id @default(cuid())
+  userId            String?
+  user              User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customerEmail     String
+  customerName      String?
+  status            OrderStatus      @default(PENDING)
+  totalAmount       Float
+  currency          String           @default("USD")
+  provider          PaymentProvider?
+  providerSessionId String?
+  items             OrderItem[]
+  payments          Payment[]
+  downloadTokens    DownloadToken[]
+  paidAt            DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([customerEmail])
+  @@index([status])
+  @@index([providerSessionId])
+  @@index([status, createdAt])
+  @@map("orders")
+}
+model OrderItem {
+  id             String       @id @default(cuid())
+  orderId        String
+  order          Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  
+  catalogItemId  String?
+  catalogItem    CatalogItem? @relation(fields: [catalogItemId], references: [id], onDelete: SetNull)
+  
+  itemTitle      String       
+  itemNumber     String?     
+  unitPrice      Float        
+  quantity       Int          @default(1)
+  deliveryUrl    String?      
+  createdAt      DateTime     @default(now())
+  @@map("order_items")
+}
+model Payment {
+  id                 String          @id @default(cuid())
+  orderId            String
+  order              Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  
+  provider           PaymentProvider
+  providerPaymentId  String          @unique 
+  amount             Float
+  currency           String          @default("USD")
+  status             PaymentStatus   @default(PENDING)
+  rawPayload         Json?          
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  @@map("payments")
+}
+model WebhookEvent {
+  id          String          @id @default(cuid())
+  provider    PaymentProvider
+  eventId     String
+  eventType   String
+  payload     Json
+  processed   Boolean         @default(false)
+  processedAt DateTime?
+  createdAt   DateTime        @default(now())
+
+  @@unique([provider, eventId])
+  @@index([processed, createdAt])
+  @@map("webhook_events")
+}
+model IdempotencyKey {
+  id           String   @id @default(cuid())
+  key          String   @unique
+  requestPath  String
+  requestHash  String
+  responseBody Json?
+  statusCode   Int?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+
+model DownloadToken {
+  id             String    @id @default(cuid())
+  orderId        String
+  order          Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  tokenHash      String    @unique 
+  expiresAt      DateTime
+  maxDownloads   Int       @default(10)
+  downloadCount  Int       @default(0)
+  createdAt      DateTime  @default(now())
+  @@map("download_tokens")
 }
