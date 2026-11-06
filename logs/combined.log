@@ -762,3 +762,37 @@ The table `public.users` does not exist in the current database. {"code":"P2021"
 2026-11-04 15:26:55 [32minfo[39m: Server is running on port 8000
 2026-11-04 15:26:55 [32minfo[39m: Email worker started
 2026-11-04 15:27:00 [33mwarn[39m: SIGINT received. Starting graceful shutdown...
+2026-11-04 16:07:52 [32minfo[39m: 🛡️ Sentry Error Tracking & APM initialized successfully.
+2026-11-04 16:07:52 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-04 16:07:53 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-04 16:07:54 [32minfo[39m: [4745e3ce-225a-4189-b3d1-8fe41738fc2e] Incoming request: GET /api/v1/auth/me
+2026-11-04 16:07:54 [32minfo[39m: [2e5a89ba-5a63-471b-bc06-0422898a75f9] Incoming request: GET /api/v1/auth/me
+2026-11-04 16:07:54 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-04 16:07:54 [32minfo[39m: [89f07e08-61c6-4e27-a4ca-44b2a03a3d00] Incoming request: GET /api/v1/categories
+2026-11-04 16:07:54 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-04 16:07:54 [32minfo[39m: [4af3c76a-71dd-4ba1-b3cc-ca197253d27f] Incoming request: GET /api/v1/categories/living-your-magical-life-videos
+2026-11-04 16:07:54 [32minfo[39m: [53dda892-e25e-488d-aaad-9bc5591270bb] Incoming request: GET /api/v1/categories/unknown-slug
+2026-11-04 16:07:54 [32minfo[39m: [9546c6d5-55da-4143-82bd-d1f09483d3cc] Incoming request: POST /api/v1/categories
+2026-11-04 16:07:54 [32minfo[39m: [2b43451c-27a3-442e-83b7-9dbda60fc8d9] Incoming request: POST /api/v1/auth/login
+2026-11-04 16:07:54 [32minfo[39m: [158afbc9-3ed9-4777-91c1-cc2928e7fc29] Incoming request: GET /api/v1/catalog-items?categorySlug=living-your-magical-life-videos
+2026-11-04 16:07:54 [32minfo[39m: [8e924d6d-5759-4645-88c7-7ef751e0ea60] Incoming request: GET /api/v1/catalog-items/item_123
+2026-11-04 16:07:54 [32minfo[39m: [6cf16ff9-6fd8-4cdb-840b-f904e7955fac] Incoming request: GET /api/v1/catalog-items/non-existent-id
+2026-11-04 16:07:54 [32minfo[39m: [2634cb18-ef79-449c-acb5-43274c2583c8] Incoming request: POST /api/v1/auth/login
+2026-11-04 16:07:54 [32minfo[39m: [63454f2e-0522-404e-947a-38e5dab64f93] Incoming request: POST /api/v1/auth/verify-otp
+2026-11-04 16:07:54 [32minfo[39m: [4c020f2a-cadf-4249-96b7-072ba00133b5] Incoming request: POST /api/v1/auth/verify-otp
+2026-11-04 16:07:54 [32minfo[39m: [eb8a3ed0-de17-4064-acfd-6c78f9bf4348] Incoming request: POST /api/v1/auth/forgot-password
+2026-11-04 16:07:54 [32minfo[39m: [8b929f34-bd98-4ef5-91a2-bdd8bae7d946] Incoming request: POST /api/v1/auth/forgot-password
+2026-11-04 16:07:54 [32minfo[39m: [1c7a3d3c-316f-4277-a88e-351c4a109005] Incoming request: POST /api/v1/auth/reset-password
+2026-11-04 16:07:54 [32minfo[39m: [04bf13c8-c74a-41d6-9cb1-825034f0ebd1] Incoming request: POST /api/v1/auth/reset-password
+2026-11-04 16:07:54 [32minfo[39m: [8be028df-1374-4ea1-ad64-1d9eaf59831b] Incoming request: POST /api/v1/auth/refresh-token
+2026-11-04 16:07:54 [32minfo[39m: [b6db64e9-1402-4a85-afd9-568a85836441] Incoming request: POST /api/v1/auth/refresh-token
+2026-11-04 16:07:54 [32minfo[39m: [f06eb6ea-3b70-4282-99e3-6671e07183ff] Incoming request: GET /api/v1/auth/me
+2026-11-04 16:07:54 [32minfo[39m: [b251d4fe-e54c-4c40-b6ed-6da4e59cb5bf] Incoming request: GET /api/v1/auth/me
+2026-11-04 16:07:54 [32minfo[39m: [fbaad1e0-c2db-4344-880c-5069ba133d56] Incoming request: POST /api/v1/auth/change-password
+2026-11-04 16:07:54 [32minfo[39m: [07a9588a-e7fc-4b48-bdb4-2214152eff09] Incoming request: POST /api/v1/auth/change-password
+2026-11-04 16:07:54 [32minfo[39m: [95485da9-0712-4c0c-a3ba-bf8123175353] Incoming request: POST /api/v1/auth/logout
+2026-11-04 16:07:54 [32minfo[39m: [c17d0b09-8ca3-4652-8d3d-96cbec4b1ecd] Incoming request: POST /api/v1/auth/logout
+2026-11-04 16:07:54 [32minfo[39m: Stripe customer created on-demand for user user_buyer_123: cus_stripe_on_demand_999
+2026-11-04 16:07:54 [32minfo[39m: [41118251-4741-4f59-88a6-084d76450f8c] Incoming request: POST /api/v1/auth/register
+2026-11-04 16:07:54 [32minfo[39m: [b703ad52-2026-4a7c-89b2-9b5864ada2fb] Incoming request: POST /api/v1/auth/register
+2026-11-04 16:07:54 [32minfo[39m: [af2bfa45-e39f-4a61-9205-d941f95e6632] Incoming request: POST /api/v1/user/create-user
