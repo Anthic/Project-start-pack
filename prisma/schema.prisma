@@ -44,7 +44,12 @@ enum PaymentProvider {
   STRIPE
   PAYPAL
 }
-
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+}
 enum PaymentStatus {
   PENDING
   COMPLETED
@@ -161,6 +166,7 @@ model CatalogItem {
 
 model Order {
   id                String           @id @default(cuid())
+  orderNumber       Int?             @unique @default(autoincrement())
   userId            String?
   user              User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
   customerEmail     String
@@ -190,7 +196,7 @@ model OrderItem {
   
   catalogItemId  String?
   catalogItem    CatalogItem? @relation(fields: [catalogItemId], references: [id], onDelete: SetNull)
-  
+  downloadTokens DownloadToken[]  
   itemTitle      String       
   itemNumber     String?     
   unitPrice      Float        
@@ -241,15 +247,34 @@ model IdempotencyKey {
   @@index([expiresAt])
   @@map("idempotency_keys")
 }
-
 model DownloadToken {
-  id             String    @id @default(cuid())
-  orderId        String
-  order          Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  tokenHash      String    @unique 
-  expiresAt      DateTime
-  maxDownloads   Int       @default(10)
-  downloadCount  Int       @default(0)
-  createdAt      DateTime  @default(now())
+  id            String     @id @default(cuid())
+  orderId       String
+  order         Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderItemId   String?
+  orderItem     OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+  tokenHash     String     @unique
+  expiresAt     DateTime
+  downloadsLeft Int
+  createdAt     DateTime   @default(now())
+  @@index([orderId])
   @@map("download_tokens")
 }
+model OutboxEvent {
+  id          String       @id @default(cuid())
+  type        String
+  orderId     String
+  payload     Json
+  status      OutboxStatus @default(PENDING)
+  attempts    Int          @default(0)
+  nextRetryAt DateTime     @default(now())
+  lockedAt    DateTime?
+  lastError   String?
+  sentAt      DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  @@unique([orderId, type])
+  @@index([status, nextRetryAt])
+  @@map("outbox_events")
+}
+

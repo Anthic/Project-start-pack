@@ -10,16 +10,18 @@ import prisma from "../../../shared/prisma";
 import Stripe from "stripe";
 import stripe from "../../../helpers/stripe/stripe";
 import logger from "../../../utils/logger";
+import { OutboxService } from "../Outbox/outbox.service";
+import { PAYABLE_STATES } from "./order.constants";
 
 const isUniqueViolation = (e: unknown) =>
   e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
 
-const PAYABLE_STATES: OrderStatus[] = [
-  OrderStatus.PENDING,
-  OrderStatus.PROCESSING,
-  OrderStatus.FAILED,
-  OrderStatus.EXPIRED,
-];
+// const PAYABLE_STATES: OrderStatus[] = [
+//   OrderStatus.PENDING,
+//   OrderStatus.PROCESSING,
+//   OrderStatus.FAILED,
+//   OrderStatus.EXPIRED,
+// ];
 
 const createStripeCheckoutSession = async (
   payload: ICreateCheckoutSessionPayload,
@@ -39,21 +41,35 @@ const createStripeCheckoutSession = async (
   }
   const uniqueItemIds = Array.from(mergedItemsMap.keys());
   const dbCatalogItems = await prisma.catalogItem.findMany({
-    where: { id: { in: uniqueItemIds }, isPublished: true },
+    where: {
+      OR: [
+        { id: { in: uniqueItemIds } },
+        { slug: { in: uniqueItemIds } },
+      ],
+      isPublished: true,
+    },
   });
 
   if (dbCatalogItems.length !== uniqueItemIds.length) {
+    const foundKeys = new Set([
+      ...dbCatalogItems.map((item) => item.id),
+      ...dbCatalogItems.map((item) => item.slug),
+    ]);
+    const missingIds = uniqueItemIds.filter((id) => !foundKeys.has(id));
+    console.warn("[OrderService] Missing catalog items in checkout:", missingIds);
     throw new ApiError(
       httpStatus.BAD_REQUEST,
-      "One or more items in the cart are invalid or no longer available"
+      `One or more items in the cart are invalid or no longer available: [${missingIds.join(", ")}]`
     );
   }
 
   let totalCents = 0;
   const lineItemsForStripe: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
-  const orderItemsData = uniqueItemIds.map((itemId) => {
-    const catalogItem = dbCatalogItems.find((ci) => ci.id === itemId)!;
-    const quantity = mergedItemsMap.get(itemId)!;
+  const orderItemsData = dbCatalogItems.map((catalogItem) => {
+    const quantity =
+      mergedItemsMap.get(catalogItem.id) ??
+      mergedItemsMap.get(catalogItem.slug) ??
+      1;
     if (!catalogItem.price || catalogItem.price <= 0) {
       throw new ApiError(
         httpStatus.BAD_REQUEST,
@@ -75,10 +91,15 @@ const createStripeCheckoutSession = async (
       },
       quantity,
     });
+    const itemNumber =
+      catalogItem.title.match(/^(\d{2,4})/)?.[1] ||
+      catalogItem.slug.match(/(\d{2,4})/)?.[1] ||
+      catalogItem.slug;
+
     return {
       catalogItemId: catalogItem.id,
       itemTitle: catalogItem.title,
-      itemNumber: catalogItem.slug,
+      itemNumber,
       unitPrice,
       quantity,
       deliveryUrl: catalogItem.buyUrl || null,
@@ -219,7 +240,7 @@ const markOrderPaid = async (session: Stripe.Checkout.Session) => {
     );
   }
 
-  await prisma.$transaction(async (tx) => {
+  const becamePaid = await prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: orderId } });
     if (!order) {
       throw new ApiError(
@@ -234,7 +255,6 @@ const markOrderPaid = async (session: Stripe.Checkout.Session) => {
       session.amount_total !== expectedCents ||
       session.currency?.toUpperCase() !== order.currency;
 
-    // Taka kete geche, tai Payment shob shomoy save hobe
     await tx.payment.upsert({
       where: { providerPaymentId: paymentRef },
       update: { status: PaymentStatus.COMPLETED },
@@ -257,7 +277,7 @@ const markOrderPaid = async (session: Stripe.Checkout.Session) => {
       logger.error(
         `PAYMENT MISMATCH order=${orderId} session=${session.id} expected=${expectedCents} ${order.currency} got=${session.amount_total} ${session.currency}`
       );
-      return;
+      return false;
     }
 
     const updated = await tx.order.updateMany({
@@ -267,13 +287,22 @@ const markOrderPaid = async (session: Stripe.Checkout.Session) => {
 
     if (updated.count === 1) {
       logger.info(`Order ${orderId} transitioned to PAID`);
-      // Step 3: ekhane OutboxEvent create hobe
-    } else if (order.status !== OrderStatus.PAID) {
+      // PAID + token + outbox, shob ek transaction e
+      await OutboxService.enqueueOrderConfirmation(tx, orderId);
+      return true;
+    }
+
+    if (order.status !== OrderStatus.PAID) {
       logger.error(
         `Payment received but order ${orderId} is in state ${order.status}. Manual check needed.`
       );
     }
+    return false;
   });
+
+  if (becamePaid) {
+    OutboxService.triggerOutboxSoon();
+  }
 };
 
 const markOrderClosed = async (session: Stripe.Checkout.Session, status: OrderStatus) => {
@@ -297,18 +326,26 @@ const maskEmail = (email: string) => {
   return `${maskedName}@${domain}`;
 };
 
-const getOrderStatus = async (orderId: string) => {
-  const order = await prisma.order.findUnique({
+const getOrderStatus = async (orderId: string, sessionId?: string) => {
+  let order = await prisma.order.findUnique({
     where: { id: orderId },
     select: {
       id: true,
+      orderNumber: true,
       status: true,
+      provider: true,
+      providerSessionId: true,
       totalAmount: true,
       currency: true,
       customerEmail: true,
       paidAt: true,
       items: {
-        select: { itemTitle: true, quantity: true, unitPrice: true },
+        select: {
+          itemTitle: true,
+          itemNumber: true,
+          quantity: true,
+          unitPrice: true,
+        },
       },
     },
   });
@@ -317,11 +354,67 @@ const getOrderStatus = async (orderId: string) => {
     throw new ApiError(httpStatus.NOT_FOUND, "Order not found");
   }
 
-  return { ...order, customerEmail: maskEmail(order.customerEmail) };
+  // Automatic sync for Stripe in local dev or if webhook has not reached yet
+  if (
+    order.status === OrderStatus.PENDING &&
+    order.provider === PaymentProvider.STRIPE
+  ) {
+    const lookupSessionId = sessionId || order.providerSessionId;
+    if (lookupSessionId) {
+      try {
+        const stripeSession =
+          await stripe.checkout.sessions.retrieve(lookupSessionId);
+        if (stripeSession && stripeSession.payment_status === "paid") {
+          await markOrderPaid(stripeSession);
+
+          order = await prisma.order.findUnique({
+            where: { id: orderId },
+            select: {
+              id: true,
+              orderNumber: true,
+              status: true,
+              provider: true,
+              providerSessionId: true,
+              totalAmount: true,
+              currency: true,
+              customerEmail: true,
+              paidAt: true,
+              items: {
+                select: {
+                  itemTitle: true,
+                  itemNumber: true,
+                  quantity: true,
+                  unitPrice: true,
+                },
+              },
+            },
+          });
+        }
+      } catch (stripeErr) {
+        logger.warn(
+          `Stripe session verification error for order ${orderId}:`,
+          stripeErr
+        );
+      }
+    }
+  }
+
+  return {
+    id: order!.id,
+    orderNumber: (order as any)?.orderNumber || 10001,
+    status: order!.status,
+    totalAmount: order!.totalAmount,
+    currency: order!.currency,
+    customerEmail: maskEmail(order!.customerEmail),
+    paidAt: order!.paidAt,
+    items: order!.items,
+  };
 };
 
 export const OrderService = {
   createStripeCheckoutSession,
   handleStripeWebhook,
+  markOrderPaid,
+  markOrderClosed,
   getOrderStatus,
 };

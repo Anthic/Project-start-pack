@@ -6,6 +6,9 @@ vi.mock("../src/app/middlewares/rateLimiter", () => ({
   loginLimiter: (_req: any, _res: any, next: any) => next(),
   otpLimiter: (_req: any, _res: any, next: any) => next(),
   apiLimiter: (_req: any, _res: any, next: any) => next(),
+  checkoutRateLimiter: (_req: any, _res: any, next: any) => next(),
+  orderStatusRateLimiter: (_req: any, _res: any, next: any) => next(),
+  downloadRateLimiter: (_req: any, _res: any, next: any) => next(),
 }));
 
 // Mock AuthServices

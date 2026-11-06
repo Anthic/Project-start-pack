@@ -13,3 +13,13 @@ export interface ICheckoutSessionResponse {
   orderId: string;
   checkoutUrl: string;
 }
+
+export interface ICreatePayPalOrderResponse {
+  orderId: string;
+  paypalOrderId: string;
+}
+
+export interface ICapturePayPalOrderPayload {
+  orderId: string;
+  paypalOrderId: string;
+}

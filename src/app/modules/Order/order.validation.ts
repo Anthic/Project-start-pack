@@ -26,6 +26,20 @@ const createCheckoutSessionZodSchema = z.object({
   }),
 });
 
+const capturePayPalOrderZodSchema = z.object({
+  body: z.object({
+    orderId: z
+      .string({ required_error: "orderId is required" })
+      .min(1)
+      .max(64),
+    paypalOrderId: z
+      .string({ required_error: "paypalOrderId is required" })
+      .min(5)
+      .max(64),
+  }),
+});
+
 export const OrderValidation = {
   createCheckoutSessionZodSchema,
+  capturePayPalOrderZodSchema,
 };

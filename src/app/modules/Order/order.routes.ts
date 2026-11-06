@@ -11,6 +11,7 @@ import { OrderController } from "./order.controller";
 
 const router = express.Router();
 
+// Stripe
 router.post(
   "/stripe/checkout",
   checkoutRateLimiter,
@@ -20,6 +21,27 @@ router.post(
   OrderController.createStripeCheckout
 );
 
+// PayPal: create
+router.post(
+  "/paypal/create-order",
+  checkoutRateLimiter,
+  requireIdempotencyKey,
+  validateRequest(OrderValidation.createCheckoutSessionZodSchema),
+  idempotencyMiddleware,
+  OrderController.createPayPalOrder
+);
+
+// PayPal: capture
+router.post(
+  "/paypal/capture-order",
+  checkoutRateLimiter,
+  requireIdempotencyKey,
+  validateRequest(OrderValidation.capturePayPalOrderZodSchema),
+  idempotencyMiddleware,
+  OrderController.capturePayPalOrder
+);
+
+// Success page polling
 router.get("/:id/status", orderStatusRateLimiter, OrderController.getStatus);
 
 export const OrderRoutes = router;

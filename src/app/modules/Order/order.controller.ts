@@ -7,12 +7,16 @@ import config from "../../../config";
 import stripe from "../../../helpers/stripe/stripe";
 import logger from "../../../utils/logger";
 import { OrderService } from "./order.service";
+import { PayPalService } from "./order.paypal.service";
 
+const getUserId = (req: Request) =>
+  (req as Request & { user?: { id?: string } }).user?.id;
+
+/* ---------------------------- Stripe ---------------------------- */
 const createStripeCheckout = catchAsync(async (req: Request, res: Response) => {
-  const userId = (req as Request & { user?: { id?: string } }).user?.id;
   const result = await OrderService.createStripeCheckoutSession(
     req.body,
-    userId
+    getUserId(req)
   );
 
   sendResponse(res, {
@@ -48,7 +52,6 @@ const stripeWebhook = async (req: Request, res: Response) => {
     await OrderService.handleStripeWebhook(event);
     return res.status(httpStatus.OK).json({ received: true });
   } catch (error: unknown) {
-    // 500 dile Stripe retry korbe
     logger.error(`Error processing Stripe webhook ${event.id}:`, error);
     return res
       .status(httpStatus.INTERNAL_SERVER_ERROR)
@@ -56,9 +59,33 @@ const stripeWebhook = async (req: Request, res: Response) => {
   }
 };
 
+/* ---------------------------- PayPal ---------------------------- */
+const createPayPalOrder = catchAsync(async (req: Request, res: Response) => {
+  const result = await PayPalService.createPayPalOrder(req.body, getUserId(req));
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "PayPal order created successfully",
+    data: result,
+  });
+});
+
+const capturePayPalOrder = catchAsync(async (req: Request, res: Response) => {
+  const result = await PayPalService.capturePayPalOrder(req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "PayPal payment processed",
+    data: result,
+  });
+});
+
+/* ---------------------------- Status ---------------------------- */
 const getStatus = catchAsync(async (req: Request, res: Response) => {
-  const { id } = req.params;
-  const result = await OrderService.getOrderStatus(id);
+  const sessionId = req.query.session_id as string | undefined;
+  const result = await OrderService.getOrderStatus(req.params.id, sessionId);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -71,5 +98,7 @@ const getStatus = catchAsync(async (req: Request, res: Response) => {
 export const OrderController = {
   createStripeCheckout,
   stripeWebhook,
+  createPayPalOrder,
+  capturePayPalOrder,
   getStatus,
 };

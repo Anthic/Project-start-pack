@@ -54,3 +54,13 @@ export const orderStatusRateLimiter = rateLimit({
     message: "Too many requests. Please slow down.",
   },
 });
+export const downloadRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many download attempts. Please try again later.",
+  },
+});
