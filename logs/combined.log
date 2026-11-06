@@ -7125,3 +7125,42 @@ Please make sure your database server is running at `ep-damp-field-b4hswlof-pool
 2026-11-06 16:57:41 [32minfo[39m: [6a4f4e0f-ddd2-407f-9ccd-c467b4fa1603] Incoming request: POST /api/v1/auth/register
 2026-11-06 16:57:41 [32minfo[39m: [6b32c6c6-de57-4a28-9498-e5addb426063] Incoming request: POST /api/v1/auth/register
 2026-11-06 16:57:41 [32minfo[39m: [b2b42f8d-b0a7-4c38-b5e1-f51b028afa30] Incoming request: POST /api/v1/user/create-user
+2026-11-06 16:57:52 [32minfo[39m: 🛡️ Sentry Error Tracking & APM initialized successfully.
+2026-11-06 16:57:52 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-06 16:57:52 [32minfo[39m: Outbox ORDER_CONFIRMATION sent for order ord_1
+2026-11-06 16:57:52 [32minfo[39m: PayPal order PAYPAL_ORDER_789 created for order ord_pp_100
+2026-11-06 16:57:52 [32minfo[39m: PayPal order ord_pp_200 transitioned to PAID
+2026-11-06 16:57:52 [33mwarn[39m: Reconcile: paid Stripe session found for order ord_stuck_stripe
+2026-11-06 16:57:52 [31merror[39m: PAYMENT MISMATCH order=ord_stuck_stripe session=cs_test_stuck_123 expected=10000 USD got=5000 usd
+2026-11-06 16:57:53 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-06 16:57:53 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-06 16:57:53 [32minfo[39m: [26d6041e-92d7-4eb9-9246-4d401f4558af] Incoming request: GET /api/v1/auth/me
+2026-11-06 16:57:53 [32minfo[39m: [5b3a7e0d-6236-476d-9847-1216b1bb3935] Incoming request: GET /api/v1/categories
+2026-11-06 16:57:53 [32minfo[39m: [31fac404-fd56-4c4f-9ff3-27f76c497da1] Incoming request: GET /api/v1/auth/me
+2026-11-06 16:57:53 [32minfo[39m: [bdced352-1d1a-4510-b902-e418be376cf3] Incoming request: GET /api/v1/categories/living-your-magical-life-videos
+2026-11-06 16:57:53 [32minfo[39m: [a8f2c58d-52da-4e3d-9068-c2bc1fd4fc5b] Incoming request: GET /api/v1/categories/unknown-slug
+2026-11-06 16:57:53 [32minfo[39m: [cfa033ca-69ec-4b02-bf4e-461b8ace4611] Incoming request: POST /api/v1/categories
+2026-11-06 16:57:53 [32minfo[39m: [036b9b68-c75b-48b9-991d-56b7916d8679] Incoming request: GET /api/v1/catalog-items?categorySlug=living-your-magical-life-videos
+2026-11-06 16:57:53 [32minfo[39m: [95c81343-5898-4883-becb-c7fa74ba8c94] Incoming request: GET /api/v1/catalog-items/item_123
+2026-11-06 16:57:53 [32minfo[39m: [0b285f3b-d9b7-492f-b7de-f02b4a90f5d1] Incoming request: GET /api/v1/catalog-items/non-existent-id
+2026-11-06 16:57:53 [32minfo[39m: ℹ️ Sentry DSN not provided. Error tracking is disabled in this environment.
+2026-11-06 16:57:53 [32minfo[39m: [36b1d707-3bbc-4e15-9135-ec35f596c96d] Incoming request: POST /api/v1/auth/login
+2026-11-06 16:57:53 [32minfo[39m: [dfad49a4-8432-4c93-afcc-972df27a6c64] Incoming request: POST /api/v1/auth/login
+2026-11-06 16:57:53 [32minfo[39m: [62bb20ad-ccc5-4f3c-af1d-e6825431ef80] Incoming request: POST /api/v1/auth/verify-otp
+2026-11-06 16:57:53 [32minfo[39m: [5aaacb6e-c9d6-4826-bbaa-5a0f36d5dc14] Incoming request: POST /api/v1/auth/verify-otp
+2026-11-06 16:57:53 [32minfo[39m: [182eef0f-bfb2-4bba-9879-50363a3d785f] Incoming request: POST /api/v1/auth/forgot-password
+2026-11-06 16:57:53 [32minfo[39m: [13425bf3-c63c-47f6-8408-db9d9db35d94] Incoming request: POST /api/v1/auth/forgot-password
+2026-11-06 16:57:53 [32minfo[39m: [14d6dc65-a12d-4d96-885b-a700556efee7] Incoming request: POST /api/v1/auth/reset-password
+2026-11-06 16:57:53 [32minfo[39m: [e29e9929-cd76-44e2-a816-01572852298a] Incoming request: POST /api/v1/auth/reset-password
+2026-11-06 16:57:53 [32minfo[39m: [c0b734fa-7f3b-47df-800c-eba578cb99e3] Incoming request: POST /api/v1/auth/refresh-token
+2026-11-06 16:57:53 [32minfo[39m: [a4df70f8-3e89-4d41-9162-75a268eb7e21] Incoming request: POST /api/v1/auth/refresh-token
+2026-11-06 16:57:53 [32minfo[39m: [601818b5-76d4-4052-b2e1-94a9c5e5b2dc] Incoming request: GET /api/v1/auth/me
+2026-11-06 16:57:53 [32minfo[39m: [42359f8c-23f5-4306-9fac-f558634a961a] Incoming request: GET /api/v1/auth/me
+2026-11-06 16:57:53 [32minfo[39m: [3d5c44ec-a2af-4d7a-a8c2-7446c40a2798] Incoming request: POST /api/v1/auth/change-password
+2026-11-06 16:57:53 [32minfo[39m: [9592eb94-d60a-47ab-b484-b7c7a0fc77ba] Incoming request: POST /api/v1/auth/change-password
+2026-11-06 16:57:53 [32minfo[39m: [623fd78e-a172-495f-ae56-ea5542428ae7] Incoming request: POST /api/v1/auth/logout
+2026-11-06 16:57:53 [32minfo[39m: [91d345e1-e353-45dc-a5e9-ff4281c60c54] Incoming request: POST /api/v1/auth/logout
+2026-11-06 16:57:53 [32minfo[39m: Stripe customer created on-demand for user user_buyer_123: cus_stripe_on_demand_999
+2026-11-06 16:57:53 [32minfo[39m: [c53750fb-5ded-42ce-8290-f113cca92cd1] Incoming request: POST /api/v1/auth/register
+2026-11-06 16:57:53 [32minfo[39m: [09f07784-5d59-4eff-9c65-966adea1c435] Incoming request: POST /api/v1/auth/register
+2026-11-06 16:57:54 [32minfo[39m: [e65dc611-c470-4c31-aec2-810f5bc0a0fd] Incoming request: POST /api/v1/user/create-user
