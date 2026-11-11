@@ -1181,8 +1181,11 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
 async function main() {
   console.log("\n🌱 Starting Database Seeding...\n");
 
-  const superAdminEmail = process.env.SUPER_ADMIN_EMAIL || "superadmin@yopmail.com";
-  const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD || "SuperAdmin@123456";
+  const superAdminEmail = process.env.SUPER_ADMIN_EMAIL;
+  const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD;
+  if (!superAdminEmail || !superAdminPassword) {
+    throw new Error("Set SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD before seeding (no default admin is created).");
+  }
 
   const hashedSuperAdminPassword = await bcrypt.hash(superAdminPassword, 12);
 
@@ -1201,27 +1204,10 @@ async function main() {
       privacyPolicyAccepted: true,
     },
   });
-  console.log(`✅ [1/4] Super Admin Ready: ${superAdmin.email}`);
+  console.log(`✅ [1/3] Super Admin Ready: ${superAdmin.email}`);
 
-  // 2. Seed System Admin
-  const admin = await prisma.user.upsert({
-    where: { email: "admin@starter.com" },
-    update: {},
-    create: {
-      firstName: "System",
-      lastName: "Admin",
-      email: "admin@starter.com",
-      password: hashedSuperAdminPassword,
-      role: UserRole.ADMIN,
-      status: UserStatus.ACTIVE,
-      isVerified: true,
-      privacyPolicyAccepted: true,
-    },
-  });
-  console.log(`✅ [2/4] System Admin Ready: ${admin.email}`);
-
-  // 3. Seed 6 Galexis Categories
-  console.log("\n📦 [3/4] Seeding Galexis Shop Categories...");
+  // 2. Seed 6 Galexis Categories
+  console.log("\n📦 [2/3] Seeding Galexis Shop Categories...");
   const categoryMap = new Map<string, string>(); // slug -> id
 
   for (const cat of galexisCategories) {
@@ -1250,7 +1236,7 @@ async function main() {
   }
 
   // 4. Seed Catalog Items (from docs-02.md)
-  console.log("\n🛍️  [4/4] Seeding Galexis Catalog Items (from docs-02.md)...");
+  console.log("\n🛍️  [3/3] Seeding Galexis Catalog Items (from docs-02.md)...");
   let itemCount = 0;
 
   for (const item of galexisCatalogItems) {

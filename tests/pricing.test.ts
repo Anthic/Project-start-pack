@@ -6,6 +6,11 @@ vi.mock("../src/shared/prisma", () => ({
   },
 }));
 
+// order.pricing imports the logger, which pulls in config/env (validates process.env and exits on failure).
+vi.mock("../src/utils/logger", () => ({
+  default: { warn: vi.fn(), info: vi.fn(), error: vi.fn(), debug: vi.fn() },
+}));
+
 import prisma from "../src/shared/prisma";
 import { getEffectivePrice } from "../src/app/modules/CatalogItem/catalogItem.utils";
 import {

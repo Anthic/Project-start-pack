@@ -211,7 +211,8 @@ describe("Step 3: Download & Transactional Outbox Verification", () => {
       expect(sendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: "user@example.com",
-          subject: "Purchase receipt - Daniel the Healer",
+          subject: "Purchase receipt - Galexis",
+          bcc: "daniel@danielthehealer.com",
         })
       );
 

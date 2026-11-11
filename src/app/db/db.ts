@@ -4,11 +4,17 @@ import prisma from "../../shared/prisma";
 import config from "../../config";
 
 export const initiateSuperAdmin = async () => {
+  const { email, password } = config.super_admin;
+  if (!email || !password) {
+    // No admin is created from built-in defaults. Set SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD.
+    return;
+  }
+
   const payload = {
     firstName: "Super",
     lastName: "Admin",
-    email: config.super_admin.email,
-    password: config.super_admin.password,
+    email,
+    password,
     role: UserRole.ADMIN,
     isVerified: true,
   };

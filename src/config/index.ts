@@ -24,7 +24,11 @@ export default {
   emailSender: {
     email: env.EMAIL,
     app_pass: env.APP_PASS,
-    from_name: process.env.APP_NAME || "Starter Pack",
+    smtp_host: env.SMTP_HOST,
+    smtp_port: Number(env.SMTP_PORT),
+    smtp_secure: env.SMTP_SECURE ? env.SMTP_SECURE === "true" : Number(env.SMTP_PORT) === 465,
+    from_name: env.APP_NAME,
+    order_copy_email: env.ORDER_COPY_EMAIL,
   },
   stripe: {
     stripe_secret_key: process.env.STRIPE_SECRET_KEY,
@@ -33,7 +37,7 @@ export default {
     stripe_webhook_secret: process.env.STRIPE_WEBHOOK_SECRET,
   },
   paypal: {
-    client_id: process.env.PAYPEL_CLIENT_ID,
+    client_id: process.env.PAYPAL_CLIENT_ID,
     client_secret: process.env.PAYPAL_CLIENT_SECRET,
     mode: process.env.PAYPAL_MODE,
   },

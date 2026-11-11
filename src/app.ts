@@ -88,8 +88,12 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // Apply rate limiting to all API endpoints
 app.use("/api", apiLimiter);
 
-// Bull Board queue monitoring dashboard
+// Bull Board queue monitoring dashboard. It has no login of its own, so it is only
+// available while developing and is never mounted in production.
 try {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Queue dashboard is disabled in production");
+  }
   const bullBoardAdapter = new ExpressAdapter();
   bullBoardAdapter.setBasePath("/admin/queues");
   createBullBoard({

@@ -14,6 +14,9 @@ const getAllCatalogItems = catchAsync(async (req: Request, res: Response) => {
     limit,
   });
 
+  // The public list rarely changes: let the browser reuse it for a short while.
+  res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=120");
+
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -27,6 +30,8 @@ const getSingleCatalogItem = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
 
   const result = await CatalogItemService.getPublicCatalogItem(id);
+
+  res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=120");
 
   sendResponse(res, {
     statusCode: httpStatus.OK,

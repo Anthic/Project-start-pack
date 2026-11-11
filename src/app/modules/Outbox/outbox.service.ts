@@ -1,8 +1,12 @@
 import { OutboxEvent, OutboxStatus, Prisma } from "@prisma/client";
 import prisma from "../../../shared/prisma";
 import logger from "../../../utils/logger";
+import config from "../../../config";
 
-import { orderConfirmationTemplate } from "../../../helpers/email/orderConfirmation.template";
+import {
+  orderConfirmationTemplate,
+  orderConfirmationText,
+} from "../../../helpers/email/orderConfirmation.template";
 import { sendMail } from "../../../emails/sendMail";
 
 export const ORDER_CONFIRMATION = "ORDER_CONFIRMATION";
@@ -71,7 +75,7 @@ const enqueueOrderConfirmation = async (
 };
 
 const sendOrderConfirmation = async (payload: IOrderConfirmationPayload) => {
-  const html = orderConfirmationTemplate({
+  const content = {
     orderId: payload.orderId,
     orderNumber: payload.orderNumber,
     customerName: payload.customerName,
@@ -83,12 +87,15 @@ const sendOrderConfirmation = async (payload: IOrderConfirmationPayload) => {
       quantity: item.quantity,
       unitPrice: item.unitPrice,
     })),
-  });
+    siteUrl: config.url.frontend_url,
+  };
 
   await sendMail({
     to: payload.customerEmail,
-    subject: "Purchase receipt - Daniel the Healer",
-    html,
+    subject: `Purchase receipt - ${config.emailSender.from_name}`,
+    html: orderConfirmationTemplate(content),
+    text: orderConfirmationText(content),
+    bcc: config.emailSender.order_copy_email,
   });
 };
 

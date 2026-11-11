@@ -28,6 +28,15 @@ const EnvSchema = z.object({
   // Email (optional for startup)
   EMAIL: z.string().email().optional().or(z.literal("")),
   APP_PASS: z.string().optional().or(z.literal("")),
+  // SMTP server (e.g. cPanel mail). When SMTP_HOST is empty, Gmail is used with EMAIL / APP_PASS.
+  SMTP_HOST: z.string().optional().or(z.literal("")),
+  SMTP_PORT: z.string().default("465"),
+  // "true" = implicit TLS (port 465). Default: true only for port 465.
+  SMTP_SECURE: z.enum(["true", "false"]).optional().or(z.literal("")),
+  // Sender display name used in emails (shown to buyers)
+  APP_NAME: z.string().default("Galexis"),
+  // Every order receipt is also sent (BCC) to this address
+  ORDER_COPY_EMAIL: z.string().email().default("daniel@danielthehealer.com"),
 
   // Frontend
   FRONTEND_URL: z.string().url().default("http://localhost:3000"),
@@ -35,11 +44,25 @@ const EnvSchema = z.object({
   RESET_PASS_LINK: z.string().optional(),
 
   // Super Admin Credentials
-  SUPER_ADMIN_EMAIL: z.string().email().default("superadmin@yopmail.com"),
-  SUPER_ADMIN_PASSWORD: z.string().min(8, "SUPER_ADMIN_PASSWORD must be at least 8 characters").default("12345678"),
+  // No built-in defaults: a default admin password is a known password. Required in production.
+  SUPER_ADMIN_EMAIL: z.string().email().optional().or(z.literal("")),
+  SUPER_ADMIN_PASSWORD: z
+    .string()
+    .min(12, "SUPER_ADMIN_PASSWORD must be at least 12 characters")
+    .optional()
+    .or(z.literal("")),
 
    // Sentry (Production Error Tracking)
   SENTRY_DSN: z.string().url().optional().or(z.literal(""))
+}).superRefine((value, ctx) => {
+  if (value.NODE_ENV === "production") {
+    if (!value.SUPER_ADMIN_EMAIL) {
+      ctx.addIssue({ code: "custom", path: ["SUPER_ADMIN_EMAIL"], message: "Required in production" });
+    }
+    if (!value.SUPER_ADMIN_PASSWORD) {
+      ctx.addIssue({ code: "custom", path: ["SUPER_ADMIN_PASSWORD"], message: "Required in production" });
+    }
+  }
 });
 
 

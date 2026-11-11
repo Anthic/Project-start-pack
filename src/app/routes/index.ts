@@ -2,7 +2,6 @@ import express from "express";
 
 import { AuthRoutes } from "../modules/Auth/auth.routes";
 import { UserRoutes } from "../modules/User/user.routes";
-import { TestRoutes } from "../modules/Test/test.route";
 import { CategoryRoutes } from "../modules/Category/category.routes";
 import { CatalogItemRoutes } from "../modules/CatalogItem/catalogItem.routes";
 import { OrderRoutes } from "../modules/Order/order.routes";
@@ -18,10 +17,8 @@ const moduleRoutes = [
     path: "/user",
     route: UserRoutes,
   },
-  {
-    path: "/test",
-    route: TestRoutes,
-  },
+  // "/test" (unauthenticated demo CRUD) is not mounted. The Test module files are left in
+  // place only as a sample and must not be exposed.
   {
     path: "/categories",
     route: CategoryRoutes,
