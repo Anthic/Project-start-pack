@@ -3,7 +3,6 @@ import prisma from "../../../shared/prisma";
 import logger from "../../../utils/logger";
 
 import { orderConfirmationTemplate } from "../../../helpers/email/orderConfirmation.template";
-import { DownloadService } from "../Download/download.service";
 import { sendMail } from "../../../emails/sendMail";
 
 export const ORDER_CONFIRMATION = "ORDER_CONFIRMATION";
@@ -25,13 +24,13 @@ interface IOrderConfirmationPayload {
     itemNumber?: string | null;
     quantity: number;
     unitPrice?: number;
-    token: string;
   }[];
 }
 
 /**
  * markOrderPaid er transaction er bhitore call hobe.
- * Token + outbox row, order PAID er sathe ek-i transaction e save hoy.
+ * Outbox row, order PAID er sathe ek-i transaction e save hoy.
+ * Download link email e jay na: client receipt er item number dekhe nije link pathay.
  * @@unique([orderId, type]) er karone 2 bar email queue hobe na.
  */
 const enqueueOrderConfirmation = async (
@@ -47,15 +46,9 @@ const enqueueOrderConfirmation = async (
     throw new Error(`Order ${orderId} not found while enqueueing email`);
   }
 
-  const tokens = await DownloadService.createTokensForOrderItems(
-    tx,
-    order.id,
-    order.items.map((item) => item.id)
-  );
-
   const payload: IOrderConfirmationPayload = {
     orderId: order.id,
-    orderNumber: (order as any).orderNumber || 10001,
+    orderNumber: order.orderNumber,
     customerEmail: order.customerEmail,
     customerName: order.customerName,
     totalAmount: order.totalAmount,
@@ -65,7 +58,6 @@ const enqueueOrderConfirmation = async (
       itemNumber: item.itemNumber,
       quantity: item.quantity,
       unitPrice: item.unitPrice,
-      token: tokens.get(item.id) ?? "",
     })),
   };
 
@@ -117,7 +109,6 @@ const dispatch = async (event: OutboxEvent) => {
         sentAt: new Date(),
         lockedAt: null,
         lastError: null,
-        payload: { redacted: true }, // raw token DB te rakhbo na
       },
     });
 

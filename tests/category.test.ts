@@ -38,6 +38,7 @@ vi.mock("../src/shared/prisma", () => ({
     },
     catalogItem: {
       findMany: vi.fn(),
+      count: vi.fn(),
       findFirst: vi.fn(),
       findUnique: vi.fn(),
       create: vi.fn(),
@@ -158,8 +159,6 @@ describe("Galexis Shop: Category & CatalogItem Integration Tests", () => {
           slug: "session-1-shadow-work",
           mediaType: MediaType.VIDEO,
           price: 49.99,
-          buyUrl: "https://galexis.com/buy/1",
-          isPublished: true,
           category: {
             id: "cat_1",
             name: "Living your Magical Life Seminars (Videos)",
@@ -170,6 +169,7 @@ describe("Galexis Shop: Category & CatalogItem Integration Tests", () => {
       ];
 
       vi.mocked(prisma.catalogItem.findMany).mockResolvedValue(mockItems as any);
+      vi.mocked(prisma.catalogItem.count).mockResolvedValue(1);
 
       const response = await request(app).get(
         "/api/v1/catalog-items?categorySlug=living-your-magical-life-videos"
@@ -179,7 +179,47 @@ describe("Galexis Shop: Category & CatalogItem Integration Tests", () => {
       expect(response.body.success).toBe(true);
       expect(response.body.data).toHaveLength(1);
       expect(response.body.data[0].title).toBe("Session 1: Shadow Work");
-      expect(response.body.data[0].buyUrl).toBe("https://galexis.com/buy/1");
+      expect(response.body.meta).toEqual({ page: 1, limit: 20, total: 1 });
+
+      // The paid delivery link must never be selected for the public shop,
+      // and only published items may be listed.
+      const query = vi.mocked(prisma.catalogItem.findMany).mock.calls.at(-1)![0] as any;
+      expect(query.select.buyUrl).toBeUndefined();
+      expect(query.where.AND).toContainEqual({ isPublished: true });
+    });
+
+    it("should not let the public ask for unpublished items", async () => {
+      vi.mocked(prisma.catalogItem.findMany).mockResolvedValue([]);
+      vi.mocked(prisma.catalogItem.count).mockResolvedValue(0);
+
+      const response = await request(app).get("/api/v1/catalog-items?isPublished=false");
+
+      expect(response.status).toBe(200);
+      const query = vi.mocked(prisma.catalogItem.findMany).mock.calls.at(-1)![0] as any;
+      expect(query.where.AND).toContainEqual({ isPublished: true });
+      expect(query.where.AND).not.toContainEqual({ isPublished: false });
+    });
+
+    it("should page the list and cap the page size", async () => {
+      vi.mocked(prisma.catalogItem.findMany).mockResolvedValue([]);
+      vi.mocked(prisma.catalogItem.count).mockResolvedValue(45);
+
+      const response = await request(app).get("/api/v1/catalog-items?page=3&limit=20");
+
+      expect(response.status).toBe(200);
+      expect(response.body.meta).toEqual({ page: 3, limit: 20, total: 45 });
+      const query = vi.mocked(prisma.catalogItem.findMany).mock.calls.at(-1)![0] as any;
+      expect(query.skip).toBe(40);
+      expect(query.take).toBe(20);
+
+      const tooBig = await request(app).get("/api/v1/catalog-items?limit=5000");
+      expect(tooBig.status).toBe(400);
+    });
+
+    it("should refuse the admin list without an admin token", async () => {
+      const response = await request(app).get("/api/v1/catalog-items/admin/all");
+
+      expect(response.status).toBe(401);
     });
   });
 
@@ -190,7 +230,9 @@ describe("Galexis Shop: Category & CatalogItem Integration Tests", () => {
         id: "item_123",
         title: "Session 1: Shadow Work",
         slug: "session-1-shadow-work",
-        buyUrl: "https://galexis.com/buy/1",
+        price: 40,
+        isOnSale: true,
+        salePrice: 25,
       };
 
       vi.mocked(prisma.catalogItem.findFirst).mockResolvedValue(mockItem as any);
@@ -200,6 +242,11 @@ describe("Galexis Shop: Category & CatalogItem Integration Tests", () => {
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
       expect(response.body.data.id).toBe("item_123");
+      expect(response.body.data.effectivePrice).toBe(25);
+
+      const query = vi.mocked(prisma.catalogItem.findFirst).mock.calls.at(-1)![0] as any;
+      expect(query.select.buyUrl).toBeUndefined();
+      expect(query.where.isPublished).toBe(true);
     });
 
     it("should return 404 when item does not exist", async () => {

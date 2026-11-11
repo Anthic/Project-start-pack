@@ -22,8 +22,12 @@ const parseFormDataJson = (req: Request, res: Response, next: NextFunction) => {
   next();
 };
 
+// Public shop: published items only, without the delivery link.
 router.get("/", CatalogItemController.getAllCatalogItems);
 
+// Admin: every item with all columns. Declared before "/:id" so "admin" is not read as an id.
+router.get("/admin/all", auth(UserRole.ADMIN), CatalogItemController.getAdminCatalogItems);
+router.get("/admin/:id", auth(UserRole.ADMIN), CatalogItemController.getAdminCatalogItem);
 
 router.get("/:id", CatalogItemController.getSingleCatalogItem);
 

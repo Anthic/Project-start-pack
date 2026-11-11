@@ -5,33 +5,33 @@ export interface ICatalogItemFilterRequest {
   categoryId?: string;
   categorySlug?: string;
   mediaType?: MediaType;
+}
+
+export interface IAdminCatalogItemFilterRequest extends ICatalogItemFilterRequest {
   isPublished?: boolean;
+}
+
+export interface ICatalogPagination {
+  page: number;
+  limit: number;
 }
 
 export interface ICreateCatalogItemPayload {
   categoryId: string;
   title: string;
   slug?: string;
+  itemNumber?: string | null;
   mediaType?: MediaType;
   subtitle?: string;
   description?: string;
   imageUrl?: string;
   price?: number;
+  isOnSale?: boolean;
+  salePrice?: number | null;
+  length?: string | null;
   buyUrl?: string;
   displayOrder?: number;
   isPublished?: boolean;
 }
 
-export interface IUpdateCatalogItemPayload {
-  categoryId?: string;
-  title?: string;
-  slug?: string;
-  mediaType?: MediaType;
-  subtitle?: string;
-  description?: string;
-  imageUrl?: string;
-  price?: number;
-  buyUrl?: string;
-  displayOrder?: number;
-  isPublished?: boolean;
-}
+export type IUpdateCatalogItemPayload = Partial<ICreateCatalogItemPayload>;

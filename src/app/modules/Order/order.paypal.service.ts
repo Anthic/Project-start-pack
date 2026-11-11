@@ -16,6 +16,7 @@ import logger from "../../../utils/logger";
 import { paypalOrdersController } from "../../../helpers/paypal/paypal";
 import { OutboxService } from "../Outbox/outbox.service";
 import { PAYABLE_STATES } from "./order.constants";
+import { displayNameWithNumber, priceCart } from "./order.pricing";
 import {
   ICapturePayPalOrderPayload,
   ICreateCheckoutSessionPayload,
@@ -58,83 +59,22 @@ const createPayPalOrder = async (
     );
   }
 
-  // Duplicate cart item merge
-  const mergedItemsMap = new Map<string, number>();
-  for (const item of items) {
-    const currentQty = mergedItemsMap.get(item.catalogItemId) || 0;
-    mergedItemsMap.set(item.catalogItemId, currentQty + item.quantity);
-  }
+  // Names, numbers and prices come from the database, never from the browser
+  // (same function as the Stripe checkout).
+  const { lines, totalCents, orderItemsData } = await priceCart(items);
 
-  const uniqueItemIds = Array.from(mergedItemsMap.keys());
-  const dbCatalogItems = await prisma.catalogItem.findMany({
-    where: {
-      OR: [
-        { id: { in: uniqueItemIds } },
-        { slug: { in: uniqueItemIds } },
-      ],
-      isPublished: true,
-    },
-  });
-
-  if (dbCatalogItems.length !== uniqueItemIds.length) {
-    const foundKeys = new Set([
-      ...dbCatalogItems.map((item) => item.id),
-      ...dbCatalogItems.map((item) => item.slug),
-    ]);
-    const missingIds = uniqueItemIds.filter((id) => !foundKeys.has(id));
-    console.warn("[PayPalService] Missing catalog items in checkout:", missingIds);
-    throw new ApiError(
-      httpStatus.BAD_REQUEST,
-      `One or more items in the cart are invalid or no longer available: [${missingIds.join(", ")}]`
-    );
-  }
-
-  // Price DB theke, integer cents e
-  let totalCents = 0;
-  const paypalItems: IPayPalLineItem[] = [];
-
-  const orderItemsData = dbCatalogItems.map((catalogItem) => {
-    const quantity =
-      mergedItemsMap.get(catalogItem.id) ??
-      mergedItemsMap.get(catalogItem.slug) ??
-      1;
-
-    if (!catalogItem.price || catalogItem.price <= 0) {
-      throw new ApiError(
-        httpStatus.BAD_REQUEST,
-        `Item "${catalogItem.title}" has an invalid price`
-      );
-    }
-
-    const unitPrice = catalogItem.price;
-    const unitCents = Math.round(unitPrice * 100);
-    totalCents += unitCents * quantity;
-
-    paypalItems.push({
-      name: catalogItem.title.substring(0, 127),
+  const paypalItems: IPayPalLineItem[] = lines.map(
+    ({ catalogItem, quantity, unitCents }) => ({
+      name: displayNameWithNumber(catalogItem).substring(0, 127),
       description: catalogItem.subtitle?.substring(0, 127) || undefined,
-      sku: catalogItem.slug?.substring(0, 127) || undefined,
+      sku: (catalogItem.itemNumber || catalogItem.slug).substring(0, 127),
       unitAmount: {
         currencyCode: "USD",
         value: (unitCents / 100).toFixed(2),
       },
       quantity: quantity.toString(),
-    });
-
-    const itemNumber =
-      catalogItem.title.match(/^(\d{2,4})/)?.[1] ||
-      catalogItem.slug.match(/(\d{2,4})/)?.[1] ||
-      catalogItem.slug;
-
-    return {
-      catalogItemId: catalogItem.id,
-      itemTitle: catalogItem.title,
-      itemNumber,
-      unitPrice,
-      quantity,
-      deliveryUrl: catalogItem.buyUrl || null,
-    };
-  });
+    })
+  );
 
   const totalAmount = totalCents / 100;
   const totalValue = totalAmount.toFixed(2);

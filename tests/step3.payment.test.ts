@@ -185,7 +185,7 @@ describe("Step 3: Download & Transactional Outbox Verification", () => {
       );
     });
 
-    it("processOutbox: claims event, sends email, and redacts raw payload", async () => {
+    it("processOutbox: claims event, sends email, and marks it SENT", async () => {
       const event = {
         id: "evt_1",
         type: ORDER_CONFIRMATION,
@@ -198,7 +198,7 @@ describe("Step 3: Download & Transactional Outbox Verification", () => {
           customerName: "Jane Doe",
           totalAmount: 95.0,
           currency: "USD",
-          items: [{ title: "Part 1", quantity: 1, token: "c".repeat(64) }],
+          items: [{ title: "Part 1", itemNumber: "401", quantity: 1 }],
         },
       };
 
@@ -215,16 +215,18 @@ describe("Step 3: Download & Transactional Outbox Verification", () => {
         })
       );
 
-      // Verify payload is redacted in DB
+      // The receipt carries no download token any more, so the payload is kept
+      // (it lets the receipt be sent again later).
       expect(prisma.outboxEvent.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: "evt_1" },
           data: expect.objectContaining({
             status: OutboxStatus.SENT,
-            payload: { redacted: true },
           }),
         })
       );
+      const updateArgs = (prisma.outboxEvent.update as any).mock.calls.at(-1)[0];
+      expect(updateArgs.data.payload).toBeUndefined();
     });
   });
 

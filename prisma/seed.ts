@@ -76,6 +76,7 @@ const galexisCategories = [
 // ─── CATALOG ITEMS FROM DOCS-02.MD ───
 interface ISeedCatalogItem {
   categorySlug: string;
+  itemNumber?: string;
   title: string;
   subtitle?: string;
   slug: string;
@@ -88,7 +89,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   // 1. Living your Magical Life Seminars (Videos)
   {
     categorySlug: "living-your-magical-life-videos",
-    title: "401 Bringing Your Fabulous Future Here and Now",
+    itemNumber: "401",
+    title: "Bringing Your Fabulous Future Here and Now",
     subtitle: "Resonance Co-Creation with Your Future Self",
     slug: "401kf",
     price: 42.55,
@@ -97,7 +99,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-videos",
-    title: "402 Becoming Whole, Becoming One",
+    itemNumber: "402",
+    title: "Becoming Whole, Becoming One",
     subtitle: "Creating Magical Realities from Inner Peace and Harmony",
     slug: "402bq",
     price: 42.55,
@@ -106,7 +109,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-videos",
-    title: "403 Manifestation Made Easy",
+    itemNumber: "403",
+    title: "Manifestation Made Easy",
     subtitle: "Creating the Elegant New Life Template to Materialize Your Dreams",
     slug: "403zu",
     price: 42.55,
@@ -115,7 +119,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-videos",
-    title: "404 Partnering with Your Spiritual Team",
+    itemNumber: "404",
+    title: "Partnering with Your Spiritual Team",
     subtitle: "Receiving Insight, Guidance and Support",
     slug: "404yw",
     price: 42.55,
@@ -124,7 +129,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-videos",
-    title: "405 The Magic of True Motivation",
+    itemNumber: "405",
+    title: "The Magic of True Motivation",
     subtitle: "Living with Purpose, Freedom and Power",
     slug: "405pa",
     price: 42.55,
@@ -133,7 +139,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-videos",
-    title: "406 Expanding Your Self-Image",
+    itemNumber: "406",
+    title: "Expanding Your Self-Image",
     subtitle: "Seeing Yourself for Who You Are and Dreaming Your Greater Life",
     slug: "406op",
     price: 42.55,
@@ -142,7 +149,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-videos",
-    title: "407 Healing Your Younger Selves",
+    itemNumber: "407",
+    title: "Healing Your Younger Selves",
     subtitle: "Re-Calibrating Your Memory with Your Dream Future",
     slug: "407uo",
     price: 42.55,
@@ -151,7 +159,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-videos",
-    title: "408 Healing and Managing Your Emotions",
+    itemNumber: "408",
+    title: "Healing and Managing Your Emotions",
     subtitle: "Using both Negative and Positive Feelings to Create Freedom and Love",
     slug: "408ye",
     price: 42.55,
@@ -160,7 +169,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-videos",
-    title: "413 Change Your Beliefs, Change your Reality",
+    itemNumber: "413",
+    title: "Change Your Beliefs, Change your Reality",
     subtitle: "Heal Your Unconscious Mind Templates",
     slug: "413xd",
     price: 42.55,
@@ -169,7 +179,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-videos",
-    title: "415 Mind Talk, Mindfulness and Your New Story",
+    itemNumber: "415",
+    title: "Mind Talk, Mindfulness and Your New Story",
     subtitle: "Harnessing Your Psyche to Support Your Magical Life",
     slug: "415as",
     price: 42.55,
@@ -178,7 +189,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-videos",
-    title: "417 Expanding Beyond Your Box",
+    itemNumber: "417",
+    title: "Expanding Beyond Your Box",
     subtitle: "Freeing Yourself from the Collective Mind Game",
     slug: "417au",
     price: 42.55,
@@ -187,7 +199,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-videos",
-    title: "419 Healing the Destructive Ego",
+    itemNumber: "419",
+    title: "Healing the Destructive Ego",
     subtitle: "Becoming Your Authentic Self",
     slug: "419yg",
     price: 42.55,
@@ -195,39 +208,11 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
     mediaType: MediaType.VIDEO,
   },
 
-  // Also include the frontend static IDs as aliases
-  {
-    categorySlug: "living-your-magical-life-videos",
-    title: "Healing the Destructive Ego",
-    subtitle: "Becoming Your Authentic Self",
-    slug: "healing-the-destructive-ego",
-    price: 42.55,
-    buyUrl: "https://galexisspirit.com/downloads/419yg.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "living-your-magical-life-videos",
-    title: "Expanding Beyond Your Box",
-    subtitle: "Freeing Yourself from the Collective Mind Game",
-    slug: "expanding-beyond-your-box",
-    price: 42.55,
-    buyUrl: "https://galexisspirit.com/downloads/417au.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "living-your-magical-life-videos",
-    title: "Mind Talk, Mindfulness and Your New Story",
-    subtitle: "Harnessing Your Psyche to Support Your Magical Life",
-    slug: "mind-talk-mindfulness-new-story",
-    price: 42.55,
-    buyUrl: "https://galexisspirit.com/downloads/415as.html",
-    mediaType: MediaType.VIDEO,
-  },
-
   // 2. The Magical Money Manifestation Seminar (Videos)
   {
     categorySlug: "magical-money-manifestation",
-    title: "409 Magical Money Manifestation Part One",
+    itemNumber: "409",
+    title: "Magical Money Manifestation Part One",
     subtitle: "Healing Your Relationship with Money",
     slug: "409wf",
     price: 42.55,
@@ -236,7 +221,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "magical-money-manifestation",
-    title: "410 Magical Money Manifestation Part Two",
+    itemNumber: "410",
+    title: "Magical Money Manifestation Part Two",
     subtitle: "Developing Channels to Receive Abundance",
     slug: "410el",
     price: 42.55,
@@ -245,7 +231,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "magical-money-manifestation",
-    title: "411 Magical Money Manifestation Part Three",
+    itemNumber: "411",
+    title: "Magical Money Manifestation Part Three",
     subtitle: "Bringing Money and Resources into Manifestation",
     slug: "411ie",
     price: 42.55,
@@ -254,7 +241,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "magical-money-manifestation",
-    title: "412 Magical Money Manifestation Part Four",
+    itemNumber: "412",
+    title: "Magical Money Manifestation Part Four",
     subtitle: "Building and Sustaining a Life of Abundance Consciousness",
     slug: "412cl",
     price: 42.55,
@@ -263,7 +251,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "magical-money-manifestation",
-    title: "414 Magical Money Manifestation Part Five",
+    itemNumber: "414",
+    title: "Magical Money Manifestation Part Five",
     subtitle: "You and Money; Going Deeper",
     slug: "414os",
     price: 42.55,
@@ -274,7 +263,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   // 3. Living Your Magical Life Seminars (Audio)
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "065 The Bountiful Universe",
+    itemNumber: "065",
+    title: "The Bountiful Universe",
     subtitle: "Living in Abundance and Grace",
     slug: "065tx",
     price: 35.0,
@@ -283,7 +273,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "080 Physical Plane Mastery",
+    itemNumber: "080",
+    title: "Physical Plane Mastery",
     subtitle: "Mastering the Physical Dimension with Ease",
     slug: "080pr",
     price: 35.0,
@@ -292,7 +283,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "081 Healing Relationships",
+    itemNumber: "081",
+    title: "Healing Relationships",
     subtitle: "Compassionate Resolution and Connection",
     slug: "081hk",
     price: 35.0,
@@ -301,7 +293,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "082 Healing Your Relationship with Money",
+    itemNumber: "082",
+    title: "Healing Your Relationship with Money",
     subtitle: "Aligning Spirit and Wealth",
     slug: "082sw",
     price: 35.0,
@@ -310,7 +303,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "083 Healing Your Relationship with Your Body",
+    itemNumber: "083",
+    title: "Healing Your Relationship with Your Body",
     subtitle: "Body Acceptance and Cellular Healing",
     slug: "083tt",
     price: 35.0,
@@ -319,7 +313,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "084 Healing Your Relationship with Time",
+    itemNumber: "084",
+    title: "Healing Your Relationship with Time",
     subtitle: "Timeless Living in the Eternal Now",
     slug: "084km",
     price: 35.0,
@@ -328,7 +323,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "085 Healing Your Deepest Secret",
+    itemNumber: "085",
+    title: "Healing Your Deepest Secret",
     subtitle: "Releasing Hidden Burdens and Guilt",
     slug: "085pa",
     price: 35.0,
@@ -337,7 +333,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "087 Healing Your Relationship with Your Family",
+    itemNumber: "087",
+    title: "Healing Your Relationship with Your Family",
     subtitle: "Generational Healing and Boundary Setting",
     slug: "087zx",
     price: 35.0,
@@ -346,7 +343,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "088 Spiritual Pep Talk",
+    itemNumber: "088",
+    title: "Spiritual Pep Talk",
     subtitle: "Inspiration and Renewal on the Spiritual Path",
     slug: "088qb",
     price: 35.0,
@@ -355,7 +353,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "089 Youthing, Aging Reversal, Healing and Longevity",
+    itemNumber: "089",
+    title: "Youthing, Aging Reversal, Healing and Longevity",
     subtitle: "Cellular Rejuvenation and Youth Consciousness",
     slug: "089kl",
     price: 35.0,
@@ -364,7 +363,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "090 Breaking the Ties that Bind You",
+    itemNumber: "090",
+    title: "Breaking the Ties that Bind You",
     subtitle: "Freedom from Energetic Chords and Attachments",
     slug: "090bv",
     price: 35.0,
@@ -373,7 +373,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "091 The Secrets of Reality Creation",
+    itemNumber: "091",
+    title: "The Secrets of Reality Creation",
     subtitle: "Mastering the Principles of Metaphysical Creation",
     slug: "091cf",
     price: 35.0,
@@ -382,7 +383,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "092 Unleashing the Power of Your Positive Emotions",
+    itemNumber: "092",
+    title: "Unleashing the Power of Your Positive Emotions",
     subtitle: "Elevating Frequency and Magnetic Joy",
     slug: "092nm",
     price: 35.0,
@@ -391,7 +393,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "093 Creating and Manifesting Your Dream",
+    itemNumber: "093",
+    title: "Creating and Manifesting Your Dream",
     subtitle: "Materializing High-Vibrational Goals",
     slug: "093vd",
     price: 35.0,
@@ -400,7 +403,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "094 Healing Your Relationship with Your Ego",
+    itemNumber: "094",
+    title: "Healing Your Relationship with Your Ego",
     subtitle: "Harmonizing Ego with Divine Guidance",
     slug: "094zx",
     price: 35.0,
@@ -409,7 +413,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "095 Lovecraft",
+    itemNumber: "095",
+    title: "Lovecraft",
     subtitle: "The Craft of Cultivating and Radiating Love",
     slug: "095ty",
     price: 35.0,
@@ -418,7 +423,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "096 Healing Your Relationship with Yourself",
+    itemNumber: "096",
+    title: "Healing Your Relationship with Yourself",
     subtitle: "Self-Love, Compassion and Wholeness",
     slug: "096lq",
     price: 35.0,
@@ -427,7 +433,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "097 The Secrets of Energy",
+    itemNumber: "097",
+    title: "The Secrets of Energy",
     subtitle: "Vibrational Dynamics and Energy Anatomy",
     slug: "097wo",
     price: 35.0,
@@ -436,7 +443,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "098 Emergence",
+    itemNumber: "098",
+    title: "Emergence",
     subtitle: "Stepping Forth as Your Greater Spiritual Being",
     slug: "098dk",
     price: 35.0,
@@ -445,7 +453,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "099 Love and Emotional Healing",
+    itemNumber: "099",
+    title: "Love and Emotional Healing",
     subtitle: "Deep Heart Restoration",
     slug: "099bg",
     price: 35.0,
@@ -454,7 +463,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "100 Love, Prosperity and Healing",
+    itemNumber: "100",
+    title: "Love, Prosperity and Healing",
     subtitle: "Integrating Core Pillars of Human Flourishing",
     slug: "100ew",
     price: 35.0,
@@ -463,7 +473,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "101 The Divine Life",
+    itemNumber: "101",
+    title: "The Divine Life",
     subtitle: "Anchoring Higher Guidance into Daily Activity",
     slug: "101hj",
     price: 35.0,
@@ -472,7 +483,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "103 Busting Boxes",
+    itemNumber: "103",
+    title: "Busting Boxes",
     subtitle: "Dismantling Restrictive Social Programming",
     slug: "103tp",
     price: 35.0,
@@ -481,7 +493,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "104 Inner Voices",
+    itemNumber: "104",
+    title: "Inner Voices",
     subtitle: "Discerning Intuition from Subconscious Noise",
     slug: "104xb",
     price: 35.0,
@@ -490,7 +503,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "106 Activating Motivation, Desire and Passion",
+    itemNumber: "106",
+    title: "Activating Motivation, Desire and Passion",
     subtitle: "Lighting the Inner Fire of Purpose",
     slug: "106bj",
     price: 35.0,
@@ -499,7 +513,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "107 The Magical Life of the Empowered Adult",
+    itemNumber: "107",
+    title: "The Magical Life of the Empowered Adult",
     subtitle: "Leaving Victimhood Behind",
     slug: "107zm",
     price: 35.0,
@@ -508,7 +523,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "108 Clearing Terror and Rage",
+    itemNumber: "108",
+    title: "Clearing Terror and Rage",
     subtitle: "Transmuting Fear-Based Trauma into Power",
     slug: "108df",
     price: 35.0,
@@ -517,7 +533,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "109 Managing Times of Personal Crisis",
+    itemNumber: "109",
+    title: "Managing Times of Personal Crisis",
     subtitle: "Steering Through Stormy Transitions",
     slug: "109oc",
     price: 35.0,
@@ -526,7 +543,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "110 The Personal Evolution Seminar",
+    itemNumber: "110",
+    title: "The Personal Evolution Seminar",
     subtitle: "Comprehensive Spiritual Awakening",
     slug: "110sf",
     price: 35.0,
@@ -535,7 +553,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "111 Masculinity: Revealed and Healed",
+    itemNumber: "111",
+    title: "Masculinity: Revealed and Healed",
     subtitle: "Restoring Sacred Masculine Power",
     slug: "111sa",
     price: 35.0,
@@ -544,7 +563,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "113 Being in Love with Life",
+    itemNumber: "113",
+    title: "Being in Love with Life",
     subtitle: "Cultivating Continual Awe and Gratitude",
     slug: "113uu",
     price: 35.0,
@@ -553,7 +573,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "114 Money Magic",
+    itemNumber: "114",
+    title: "Money Magic",
     subtitle: "Advanced Financial Metaphysics",
     slug: "114gh",
     price: 35.0,
@@ -562,7 +583,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "115 Calling in Love, Relationships and Magic",
+    itemNumber: "115",
+    title: "Calling in Love, Relationships and Magic",
     subtitle: "Attracting Divine Partner Connections",
     slug: "115vz",
     price: 35.0,
@@ -571,7 +593,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "116 Crafting Magnificent Relationships",
+    itemNumber: "116",
+    title: "Crafting Magnificent Relationships",
     subtitle: "Conscious Partnership Mastery",
     slug: "116yu",
     price: 35.0,
@@ -580,7 +603,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "117 The Happiness Mindset",
+    itemNumber: "117",
+    title: "The Happiness Mindset",
     subtitle: "Internal Peace Beyond External Conditions",
     slug: "117sc",
     price: 35.0,
@@ -589,7 +613,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "living-your-magical-life-audio",
-    title: "118 Creating Your Greatest Future",
+    itemNumber: "118",
+    title: "Creating Your Greatest Future",
     subtitle: "Visioning and Anchoring Optimal Timelines",
     slug: "118ok",
     price: 35.0,
@@ -609,7 +634,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   // 4. Love and Healing Events
   {
     categorySlug: "love-and-healing-events",
-    title: "202 How to Get Through Tough Times",
+    itemNumber: "202",
+    title: "How to Get Through Tough Times",
     subtitle: "Endurance and Grace in Adversity",
     slug: "202qh",
     price: 30.0,
@@ -618,7 +644,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "204 Energizing Your Financial Future II",
+    itemNumber: "204",
+    title: "Energizing Your Financial Future II",
     subtitle: "Activating Financial Flow",
     slug: "204fg",
     price: 30.0,
@@ -627,7 +654,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "205 How to Make Powerful Choices for Your Life",
+    itemNumber: "205",
+    title: "How to Make Powerful Choices for Your Life",
     subtitle: "Decisiveness and Inner Authority",
     slug: "205ry",
     price: 30.0,
@@ -636,7 +664,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "208 Working with Your Unseen Friends/Guides/Spirit Crew",
+    itemNumber: "208",
+    title: "Working with Your Unseen Friends/Guides/Spirit Crew",
     subtitle: "Connecting with Your Guide Team",
     slug: "208ld",
     price: 30.0,
@@ -645,7 +674,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "210 Attracting Abundance in All Good Things",
+    itemNumber: "210",
+    title: "Attracting Abundance in All Good Things",
     subtitle: "Prosperity Consciousness and Ease",
     slug: "210ql",
     price: 30.0,
@@ -654,7 +684,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "212 What to do when Your Life Falls Apart",
+    itemNumber: "212",
+    title: "What to do when Your Life Falls Apart",
     subtitle: "Rebuilding from the Center of Being",
     slug: "212rm",
     price: 30.0,
@@ -663,7 +694,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "213 Money Building",
+    itemNumber: "213",
+    title: "Money Building",
     subtitle: "Solid Foundations for Wealth Creation",
     slug: "213dk",
     price: 30.0,
@@ -672,7 +704,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "216 Releasing Fear",
+    itemNumber: "216",
+    title: "Releasing Fear",
     subtitle: "Dissolving Anxiety and Panic",
     slug: "216jq",
     price: 30.0,
@@ -681,7 +714,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "217 Releasing Anger",
+    itemNumber: "217",
+    title: "Releasing Anger",
     subtitle: "Constructive Emotional Transmutation",
     slug: "217ps",
     price: 30.0,
@@ -690,7 +724,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "219 Your New Story, a New Dream",
+    itemNumber: "219",
+    title: "Your New Story, a New Dream",
     subtitle: "Dreaming Your Greater Future",
     slug: "219ao",
     price: 30.0,
@@ -699,7 +734,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "220 Releasing Guilt, Shame, and Judgement",
+    itemNumber: "220",
+    title: "Releasing Guilt, Shame, and Judgement",
     subtitle: "Unburdening the Heart",
     slug: "220rt",
     price: 30.0,
@@ -708,7 +744,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "221 Healing Hurt, Trauma, Shock and Pain",
+    itemNumber: "221",
+    title: "Healing Hurt, Trauma, Shock and Pain",
     subtitle: "Restoration of the Gentle Soul",
     slug: "221oa",
     price: 30.0,
@@ -717,7 +754,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "225 Healing Competition, Releasing Jealousy, and Embracing Abundance",
+    itemNumber: "225",
+    title: "Healing Competition, Releasing Jealousy, and Embracing Abundance",
     subtitle: "Transcending Scarcity Consciousness",
     slug: "225wm",
     price: 30.0,
@@ -726,7 +764,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "227 Fire Your Inner Slave Driver for the Last Time",
+    itemNumber: "227",
+    title: "Fire Your Inner Slave Driver for the Last Time",
     subtitle: "Overcoming Self-Perfectionism and Strain",
     slug: "227uv",
     price: 30.0,
@@ -735,7 +774,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "229 Pushing the Boundaries of your Imagination",
+    itemNumber: "229",
+    title: "Pushing the Boundaries of your Imagination",
     subtitle: "Expanding Creative Bounds",
     slug: "239fm",
     price: 30.0,
@@ -744,7 +784,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "230 Working with Your Reality as a Friend",
+    itemNumber: "230",
+    title: "Working with Your Reality as a Friend",
     subtitle: "Cooperating with Life Dynamics",
     slug: "230at",
     price: 30.0,
@@ -753,7 +794,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "231 Physical Body Tune Up",
+    itemNumber: "231",
+    title: "Physical Body Tune Up",
     subtitle: "Vibrational Body Harmony",
     slug: "231jn",
     price: 30.0,
@@ -762,7 +804,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "234 The Power of the Future",
+    itemNumber: "234",
+    title: "The Power of the Future",
     subtitle: "Pulling Energy from Your Optimal Tomorrow",
     slug: "234hz",
     price: 30.0,
@@ -771,7 +814,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "235 Healing the Great Wound of Soul",
+    itemNumber: "235",
+    title: "Healing the Great Wound of Soul",
     subtitle: "Soul Integration and Restoration",
     slug: "235zo",
     price: 30.0,
@@ -780,7 +824,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "236 Inner Voices",
+    itemNumber: "236",
+    title: "Inner Voices",
     subtitle: "Understanding Multi-Dimensional Thoughts",
     slug: "236xq",
     price: 30.0,
@@ -789,7 +834,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "237 Living According to Your Temperament",
+    itemNumber: "237",
+    title: "Living According to Your Temperament",
     subtitle: "Honoring Your Unique Personality Design",
     slug: "237bu",
     price: 30.0,
@@ -798,7 +844,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "238 Safety, Trust, and Confidence",
+    itemNumber: "238",
+    title: "Safety, Trust, and Confidence",
     subtitle: "Building Unshakable Core Assurance",
     slug: "238yl",
     price: 30.0,
@@ -807,7 +854,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "241 Taking Your Power",
+    itemNumber: "241",
+    title: "Taking Your Power",
     subtitle: "Authentic Spiritual Sovereignty",
     slug: "241bt",
     price: 30.0,
@@ -816,7 +864,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "243 Emotional Management",
+    itemNumber: "243",
+    title: "Emotional Management",
     subtitle: "Balanced Emotional Self-Care",
     slug: "243pg",
     price: 30.0,
@@ -825,7 +874,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "244 Martyrhood; The Dark Trap of Service",
+    itemNumber: "244",
+    title: "Martyrhood; The Dark Trap of Service",
     subtitle: "Serving with Boundaries and Love",
     slug: "244id",
     price: 30.0,
@@ -834,7 +884,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "245 Freeing Yourself from Limiting Beliefs",
+    itemNumber: "245",
+    title: "Freeing Yourself from Limiting Beliefs",
     subtitle: "Breaking Subconscious Mental Glass Ceilings",
     slug: "245us",
     price: 30.0,
@@ -843,7 +894,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "251 The Law of Attraction",
+    itemNumber: "251",
+    title: "The Law of Attraction",
     subtitle: "Accurate Metaphysical Mechanics",
     slug: "251rm",
     price: 30.0,
@@ -852,7 +904,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "256 Past Lives, Future Lives",
+    itemNumber: "256",
+    title: "Past Lives, Future Lives",
     subtitle: "Multidimensional Reincarnational Geometry",
     slug: "256kw",
     price: 30.0,
@@ -861,7 +914,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "257 The 12 Chakras",
+    itemNumber: "257",
+    title: "The 12 Chakras",
     subtitle: "Ascended Energetic Anatomy",
     slug: "257if",
     price: 30.0,
@@ -870,7 +924,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "258 Breaking Negative Psychic Contracts",
+    itemNumber: "258",
+    title: "Breaking Negative Psychic Contracts",
     subtitle: "Dissolving Past Soul Agreements",
     slug: "258dv",
     price: 30.0,
@@ -879,7 +934,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "259 The Higher Planes",
+    itemNumber: "259",
+    title: "The Higher Planes",
     subtitle: "Exploring Upper Spiritual Realms",
     slug: "259ux",
     price: 30.0,
@@ -888,7 +944,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "261 Expanding Self Image and Conscious Awareness",
+    itemNumber: "261",
+    title: "Expanding Self Image and Conscious Awareness",
     subtitle: "Stepping into High Awareness",
     slug: "261gr",
     price: 30.0,
@@ -897,7 +954,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "263 Working with Your Conscious, Subconscious, and Unconscious Minds",
+    itemNumber: "263",
+    title: "Working with Your Conscious, Subconscious, and Unconscious Minds",
     subtitle: "Tri-Fold Mind Alignment",
     slug: "263ol",
     price: 30.0,
@@ -906,7 +964,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "265 Healing and Ending Fatigue",
+    itemNumber: "265",
+    title: "Healing and Ending Fatigue",
     subtitle: "Cellular Vitality and Energetic Boundaries",
     slug: "265ks",
     price: 30.0,
@@ -915,7 +974,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "270 Life Tracks; Choosing Positive Futures",
+    itemNumber: "270",
+    title: "Life Tracks; Choosing Positive Futures",
     subtitle: "Selecting Optimal Timelines",
     slug: "270lg",
     price: 30.0,
@@ -924,7 +984,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "271 Stress; What it Really Is and How to Manage It",
+    itemNumber: "271",
+    title: "Stress; What it Really Is and How to Manage It",
     subtitle: "Nervous System De-Escalation",
     slug: "271db",
     price: 30.0,
@@ -933,7 +994,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "274 The Reality Zone and the Divine Flow",
+    itemNumber: "274",
+    title: "The Reality Zone and the Divine Flow",
     subtitle: "Effortless Synchronicity in Action",
     slug: "274ct",
     price: 30.0,
@@ -942,7 +1004,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "275 Busting Free from the Traps of the Group Mind",
+    itemNumber: "275",
+    title: "Busting Free from the Traps of the Group Mind",
     subtitle: "Sovereign Independent Consciousness",
     slug: "275pd",
     price: 30.0,
@@ -951,7 +1014,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "277 Busting the Illusion",
+    itemNumber: "277",
+    title: "Busting the Illusion",
     subtitle: "Clear Seeing Beyond 3D Projections",
     slug: "277ik",
     price: 30.0,
@@ -960,7 +1024,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "281 Essentials of Magic",
+    itemNumber: "281",
+    title: "Essentials of Magic",
     subtitle: "Core Principles of Real Creation",
     slug: "281yu",
     price: 30.0,
@@ -969,7 +1034,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "283 Making Peace with Endings and Loss",
+    itemNumber: "283",
+    title: "Making Peace with Endings and Loss",
     subtitle: "Grief Transformation and Acceptance",
     slug: "283ra",
     price: 30.0,
@@ -978,7 +1044,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "285 Releasing Rage",
+    itemNumber: "285",
+    title: "Releasing Rage",
     subtitle: "Clearing Ancient Frustration",
     slug: "285po",
     price: 30.0,
@@ -987,7 +1054,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "286 How to Channel",
+    itemNumber: "286",
+    title: "How to Channel",
     subtitle: "Direct Spiritual Channeling Guidelines",
     slug: "286vr",
     price: 30.0,
@@ -996,7 +1064,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "287 Living a Great Life as a Highly Sensitive Person",
+    itemNumber: "287",
+    title: "Living a Great Life as a Highly Sensitive Person",
     subtitle: "Empath Empowerment in the Modern World",
     slug: "287tt",
     price: 30.0,
@@ -1005,7 +1074,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "289 Magical Money Manifestation",
+    itemNumber: "289",
+    title: "Magical Money Manifestation",
     subtitle: "Quick Financial Reset",
     slug: "289dg",
     price: 30.0,
@@ -1014,7 +1084,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "290 Healing Yourself and Others",
+    itemNumber: "290",
+    title: "Healing Yourself and Others",
     subtitle: "Practical Hands-on Energy Healing",
     slug: "290mn",
     price: 30.0,
@@ -1023,7 +1094,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "294 Giving and Receiving; the Flow of Life",
+    itemNumber: "294",
+    title: "Giving and Receiving; the Flow of Life",
     subtitle: "Harmonizing the Two Currents",
     slug: "294tj",
     price: 30.0,
@@ -1032,7 +1104,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "298 The Journey Home to Divine Love",
+    itemNumber: "298",
+    title: "The Journey Home to Divine Love",
     subtitle: "Sacred Reconnection with the Source",
     slug: "298vv",
     price: 30.0,
@@ -1041,7 +1114,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "302 Healing Toxic Relationships; Creating Positive Boundaries",
+    itemNumber: "302",
+    title: "Healing Toxic Relationships; Creating Positive Boundaries",
     subtitle: "Safety, Clarity, and Cord Detachment",
     slug: "302zp",
     price: 30.0,
@@ -1050,7 +1124,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "love-and-healing-events",
-    title: "303 Calling a Great Love into Your Life",
+    itemNumber: "303",
+    title: "Calling a Great Love into Your Life",
     subtitle: "Resonant Soul Attraction",
     slug: "303bc",
     price: 30.0,
@@ -1061,7 +1136,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   // 5. Ask Galexis
   {
     categorySlug: "ask-galexis",
-    title: "416 Q & A with Galexis October 2020",
+    itemNumber: "416",
+    title: "Q & A with Galexis October 2020",
     subtitle: "World Events, Transformation, and Cosmic Guidance",
     slug: "416fl",
     price: 25.0,
@@ -1070,7 +1146,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "ask-galexis",
-    title: "418 Q & A with Galexis March 2021",
+    itemNumber: "418",
+    title: "Q & A with Galexis March 2021",
     subtitle: "New Earth Timelines and Planetary Awakening",
     slug: "418iu",
     price: 25.0,
@@ -1081,7 +1158,8 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   // 6. Private Sessions
   {
     categorySlug: "private-sessions",
-    title: "501 Private consultation – a half hour",
+    itemNumber: "501",
+    title: "Private consultation – a half hour",
     subtitle: "Personalized, one-on-one trance channeling consultation with Galexis",
     slug: "501-half-hour",
     price: 150.0,
@@ -1090,261 +1168,10 @@ const galexisCatalogItems: ISeedCatalogItem[] = [
   },
   {
     categorySlug: "private-sessions",
-    title: "502 Private Consultation – a full hour",
+    itemNumber: "502",
+    title: "Private Consultation – a full hour",
     subtitle: "Full-hour in-depth trance channeling consultation with Galexis",
     slug: "502-full-hour",
-    price: 250.0,
-    buyUrl: "https://galexisspirit.com/one-on-one-with-galexis",
-    mediaType: MediaType.VIDEO,
-  },
-
-  // ─── 7. FRONTEND SHOP MAPPING ALIASES (Match exact IDs used by UI pages) ───
-  // Ask Galexis Page (fm121212-frontend/app/shop/ask-galexis/page.tsx)
-  {
-    categorySlug: "ask-galexis",
-    title: "Ask Galexis (Item 420)",
-    subtitle: "Q & A with Galexis - Envisioning a Luminous Positive Future",
-    slug: "ask-galexis-420",
-    price: 19.97,
-    buyUrl: "https://galexisspirit.com/downloads/418iu.html",
-    mediaType: MediaType.AUDIO,
-  },
-  {
-    categorySlug: "ask-galexis",
-    title: "Ask Galexis (Item 418)",
-    subtitle: "Q&A with Galexis (March 2021) - Planetary Awakening",
-    slug: "ask-galexis-418",
-    price: 19.97,
-    buyUrl: "https://galexisspirit.com/downloads/418iu.html",
-    mediaType: MediaType.AUDIO,
-  },
-  {
-    categorySlug: "ask-galexis",
-    title: "Ask Galexis (Item 416)",
-    subtitle: "Q&A with Galexis (January 2021) - Higher Guidance & Joy",
-    slug: "ask-galexis-416",
-    price: 19.97,
-    buyUrl: "https://galexisspirit.com/downloads/416fl.html",
-    mediaType: MediaType.AUDIO,
-  },
-  {
-    categorySlug: "ask-galexis",
-    title: "Ask Galexis (Item 414)",
-    subtitle: "Q&A with Galexis (November 2020) - 4D Consciousness Shift",
-    slug: "ask-galexis-414",
-    price: 19.97,
-    buyUrl: "https://galexisspirit.com/downloads/414os.html",
-    mediaType: MediaType.AUDIO,
-  },
-
-  // Love & Healing Events Page (fm121212-frontend/app/shop/love-and-healing-events/page.tsx)
-  {
-    categorySlug: "love-and-healing-events",
-    title: "Giving and Receiving: The Flow of Life (Item 294)",
-    subtitle: "Balancing the Flow of Giving and Receiving Love & Abundance",
-    slug: "love-healing-294",
-    price: 15.97,
-    buyUrl: "https://galexisspirit.com/downloads/294tj.html",
-    mediaType: MediaType.AUDIO,
-  },
-  {
-    categorySlug: "love-and-healing-events",
-    title: "Healing the Heart & Embracing Joy (Item 243)",
-    subtitle: "Soothing Emotional Wounds & Sacred Heart Activations",
-    slug: "love-healing-243",
-    price: 15.97,
-    buyUrl: "https://galexisspirit.com/downloads/243pg.html",
-    mediaType: MediaType.AUDIO,
-  },
-  {
-    categorySlug: "love-and-healing-events",
-    title: "The Sacred Heart: Anchoring Unconditional Love (Item 218)",
-    subtitle: "Expanding Heart Center & Sanctum of Peace",
-    slug: "love-healing-218",
-    price: 15.97,
-    buyUrl: "https://galexisspirit.com/downloads/219ao.html",
-    mediaType: MediaType.AUDIO,
-  },
-  {
-    categorySlug: "love-and-healing-events",
-    title: "Deep Cell Rejuvenation & Vital Energy (Item 185)",
-    subtitle: "Clearing Toxic Emotional Cellular Memory",
-    slug: "love-healing-185",
-    price: 15.97,
-    buyUrl: "https://galexisspirit.com/downloads/085pa.html",
-    mediaType: MediaType.AUDIO,
-  },
-
-  // Magical Money Manifestation Page (fm121212-frontend/app/shop/magical-money-manifestation/page.tsx)
-  {
-    categorySlug: "magical-money-manifestation",
-    title: "Magical Money Manifestation Part Five (Item 414)",
-    subtitle: "Money and You; Going Deeper",
-    slug: "magical-money-414",
-    price: 19.97,
-    buyUrl: "https://galexisspirit.com/downloads/414os.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "magical-money-manifestation",
-    title: "Magical Money Manifestation Part Four (Item 412)",
-    subtitle: "Building and Sustaining a Life of Abundance",
-    slug: "magical-money-412",
-    price: 19.97,
-    buyUrl: "https://galexisspirit.com/downloads/412cl.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "magical-money-manifestation",
-    title: "Magical Money Manifestation Part Three (Item 411)",
-    subtitle: "Bringing Money and Resources into Manifestation",
-    slug: "magical-money-411",
-    price: 19.97,
-    buyUrl: "https://galexisspirit.com/downloads/411ie.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "magical-money-manifestation",
-    title: "Magical Money Manifestation Part Two (Item 410)",
-    subtitle: "The Mechanics of Wealth Creation",
-    slug: "magical-money-410",
-    price: 19.97,
-    buyUrl: "https://galexisspirit.com/downloads/410el.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "magical-money-manifestation",
-    title: "Magical Money Manifestation Part One (Item 409)",
-    subtitle: "Awakening Your Prosperity Potential",
-    slug: "magical-money-409",
-    price: 19.97,
-    buyUrl: "https://galexisspirit.com/downloads/409wf.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "magical-money-manifestation",
-    title: "Magical Money Manifestation Part Five",
-    subtitle: "Money and You; Going Deeper",
-    slug: "part-five",
-    price: 19.97,
-    buyUrl: "https://galexisspirit.com/downloads/414os.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "magical-money-manifestation",
-    title: "Magical Money Manifestation Part Four",
-    subtitle: "Building and Sustaining Abundance",
-    slug: "part-four",
-    price: 19.97,
-    buyUrl: "https://galexisspirit.com/downloads/412cl.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "magical-money-manifestation",
-    title: "Magical Money Manifestation Part Three",
-    subtitle: "Bringing Money into Manifestation",
-    slug: "part-three",
-    price: 19.97,
-    buyUrl: "https://galexisspirit.com/downloads/411ie.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "magical-money-manifestation",
-    title: "Magical Money Manifestation Part Two",
-    subtitle: "The Mechanics of Wealth Creation",
-    slug: "part-two",
-    price: 19.97,
-    buyUrl: "https://galexisspirit.com/downloads/410el.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "magical-money-manifestation",
-    title: "Magical Money Manifestation Part One",
-    subtitle: "Awakening Your Prosperity Potential",
-    slug: "part-one",
-    price: 19.97,
-    buyUrl: "https://galexisspirit.com/downloads/409wf.html",
-    mediaType: MediaType.VIDEO,
-  },
-
-  // Workshops Page (fm121212-frontend/app/workshops/page.tsx)
-  {
-    categorySlug: "living-your-magical-life-videos",
-    title: "Creating Your Greatest Future (Item 118)",
-    subtitle: "A profound 4-hour channeled seminar with Galexis",
-    slug: "workshop-118",
-    price: 45.0,
-    buyUrl: "https://galexisspirit.com/downloads/118ok.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "living-your-magical-life-videos",
-    title: "Creating Your Greatest Future 1",
-    subtitle: "Reality creation and destiny blocks",
-    slug: "workshop-118-1",
-    price: 42.55,
-    buyUrl: "https://galexisspirit.com/downloads/118ok.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "living-your-magical-life-videos",
-    title: "Creating Your Greatest Future 2",
-    subtitle: "Stepping out of collective limitations",
-    slug: "workshop-118-2",
-    price: 42.55,
-    buyUrl: "https://galexisspirit.com/downloads/118ok.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "living-your-magical-life-videos",
-    title: "Creating Your Greatest Future 3",
-    subtitle: "Anchoring higher vibrational states",
-    slug: "workshop-118-3",
-    price: 42.55,
-    buyUrl: "https://galexisspirit.com/downloads/118ok.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "living-your-magical-life-videos",
-    title: "Creating Your Greatest Future 4",
-    subtitle: "Spiritual science of manifestation",
-    slug: "workshop-118-4",
-    price: 42.55,
-    buyUrl: "https://galexisspirit.com/downloads/118ok.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "living-your-magical-life-videos",
-    title: "Creating Your Greatest Future 5",
-    subtitle: "Mastering conscious reality creation",
-    slug: "workshop-118-5",
-    price: 42.55,
-    buyUrl: "https://galexisspirit.com/downloads/118ok.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "living-your-magical-life-videos",
-    title: "Creating Your Greatest Future 6",
-    subtitle: "Deep-dive into spiritual empowerment",
-    slug: "workshop-118-6",
-    price: 42.55,
-    buyUrl: "https://galexisspirit.com/downloads/118ok.html",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "private-sessions",
-    title: "Private Consultation 501",
-    subtitle: "Half hour session with Galexis",
-    slug: "501",
-    price: 150.0,
-    buyUrl: "https://galexisspirit.com/one-on-one-with-galexis",
-    mediaType: MediaType.VIDEO,
-  },
-  {
-    categorySlug: "private-sessions",
-    title: "Private Consultation 502",
-    subtitle: "Full hour session with Galexis",
-    slug: "502",
     price: 250.0,
     buyUrl: "https://galexisspirit.com/one-on-one-with-galexis",
     mediaType: MediaType.VIDEO,
@@ -1433,18 +1260,14 @@ async function main() {
       continue;
     }
 
+    // Create-only: prices, titles and other fields are managed from the admin
+    // panel after the first seed, so re-running the seed must never overwrite them.
     await prisma.catalogItem.upsert({
       where: { slug: item.slug },
-      update: {
-        title: item.title,
-        subtitle: item.subtitle,
-        price: item.price,
-        buyUrl: item.buyUrl,
-        mediaType: item.mediaType,
-        isPublished: true,
-      },
+      update: {},
       create: {
         categoryId,
+        itemNumber: item.itemNumber,
         title: item.title,
         subtitle: item.subtitle,
         slug: item.slug,

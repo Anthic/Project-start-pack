@@ -149,11 +149,19 @@ model CatalogItem {
   category     Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
   title        String
   slug         String      @unique
+  // Client-facing item number (e.g. "401", "065"). Shown in shop lists and receipt emails.
+  itemNumber   String?     @unique
   mediaType    MediaType   @default(VIDEO)
   subtitle     String?
   description  String?     @db.Text
   imageUrl     String?
   price        Float?
+  // When isOnSale is true, salePrice is charged instead of price.
+  // DB CHECK constraints (see migration 20261111000100) enforce: salePrice set and lower than price.
+  isOnSale     Boolean     @default(false)
+  salePrice    Float?
+  // Free text shown on the item page, e.g. "Approx. 4 hours".
+  length       String?
   buyUrl       String?
   orderItems   OrderItem[]
   displayOrder Int         @default(0)

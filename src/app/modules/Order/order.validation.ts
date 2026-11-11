@@ -1,3 +1,4 @@
+import { OrderStatus } from "@prisma/client";
 import { z } from "zod";
 
 const createCheckoutSessionZodSchema = z.object({
@@ -39,7 +40,15 @@ const capturePayPalOrderZodSchema = z.object({
   }),
 });
 
+const adminOrderListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(10000).optional().default(1),
+  limit: z.coerce.number().int().min(1).max(100).optional().default(20),
+  status: z.nativeEnum(OrderStatus).optional(),
+  searchTerm: z.string().trim().max(100).optional(),
+});
+
 export const OrderValidation = {
   createCheckoutSessionZodSchema,
   capturePayPalOrderZodSchema,
+  adminOrderListQuerySchema,
 };

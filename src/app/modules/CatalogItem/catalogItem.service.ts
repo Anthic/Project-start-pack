@@ -4,12 +4,19 @@ import ApiError from "../../../errors/ApiErrors";
 import { deleteFromS3ByUrl } from "../../../helpers/s3Bucket/fileDeleteFromS3";
 import { fileUploadToS3 } from "../../../helpers/s3Bucket/fileUploadToS3";
 import prisma from "../../../shared/prisma";
+import logger from "../../../utils/logger";
 import {
+  ADMIN_CATALOG_ITEM_INCLUDE,
+  PUBLIC_CATALOG_ITEM_SELECT,
+} from "./catalogItem.constants";
+import {
+  IAdminCatalogItemFilterRequest,
   ICatalogItemFilterRequest,
+  ICatalogPagination,
   ICreateCatalogItemPayload,
   IUpdateCatalogItemPayload,
 } from "./catalogItem.interface";
-
+import { getEffectivePrice } from "./catalogItem.utils";
 
 const generateSlug = (text: string): string => {
   return text
@@ -20,78 +27,124 @@ const generateSlug = (text: string): string => {
     .replace(/^-+|-+$/g, "");
 };
 
-const getAllCatalogItems = async (filters: ICatalogItemFilterRequest) => {
-  const { searchTerm, categoryId, categorySlug, mediaType, isPublished } = filters;
-  const andConditions: Prisma.CatalogItemWhereInput[] = [];
+// Stable order so pages never repeat or skip an item: admin-chosen order first,
+// then the item number, then the id as a final tie-breaker.
+const LIST_ORDER: Prisma.CatalogItemOrderByWithRelationInput[] = [
+  { displayOrder: "asc" },
+  { itemNumber: { sort: "asc", nulls: "last" } },
+  { id: "asc" },
+];
+
+const buildWhere = (
+  filters: ICatalogItemFilterRequest
+): Prisma.CatalogItemWhereInput[] => {
+  const { searchTerm, categoryId, categorySlug, mediaType } = filters;
+  const conditions: Prisma.CatalogItemWhereInput[] = [];
 
   if (categoryId) {
-    andConditions.push({ categoryId });
+    conditions.push({ categoryId });
   }
 
   if (categorySlug) {
-    andConditions.push({
-      category: { slug: categorySlug },
-    });
+    conditions.push({ category: { slug: categorySlug } });
   }
 
- 
   if (mediaType) {
-    andConditions.push({ mediaType });
-  }
-
-  if (typeof isPublished === "boolean") {
-    andConditions.push({ isPublished });
-  } else {
-    andConditions.push({ isPublished: true });
+    conditions.push({ mediaType });
   }
 
   if (searchTerm) {
-    andConditions.push({
+    conditions.push({
       OR: [
         { title: { contains: searchTerm, mode: "insensitive" } },
         { subtitle: { contains: searchTerm, mode: "insensitive" } },
+        { itemNumber: { contains: searchTerm, mode: "insensitive" } },
         { description: { contains: searchTerm, mode: "insensitive" } },
       ],
     });
   }
 
-  const whereConditions: Prisma.CatalogItemWhereInput =
-    andConditions.length > 0 ? { AND: andConditions } : {};
-
-  const items = await prisma.catalogItem.findMany({
-    where: whereConditions,
-    include: {
-      category: {
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          subdivision: true,
-        },
-      },
-    },
-    orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
-  });
-
-  return items;
+  return conditions;
 };
 
+/** Public shop list: published items only, never the delivery link. */
+const getPublicCatalogItems = async (
+  filters: ICatalogItemFilterRequest,
+  pagination: ICatalogPagination
+) => {
+  const where: Prisma.CatalogItemWhereInput = {
+    AND: [{ isPublished: true }, ...buildWhere(filters)],
+  };
+  const { page, limit } = pagination;
 
-const getSingleCatalogItem = async (identifier: string): Promise<CatalogItem> => {
+  const [items, total] = await Promise.all([
+    prisma.catalogItem.findMany({
+      where,
+      select: PUBLIC_CATALOG_ITEM_SELECT,
+      orderBy: LIST_ORDER,
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.catalogItem.count({ where }),
+  ]);
+
+  return {
+    meta: { page, limit, total },
+    data: items.map((item) => ({
+      ...item,
+      effectivePrice: getEffectivePrice(item),
+    })),
+  };
+};
+
+/** Public single item by id or slug. An unpublished item answers 404, like a missing one. */
+const getPublicCatalogItem = async (identifier: string) => {
   const item = await prisma.catalogItem.findFirst({
     where: {
+      isPublished: true,
       OR: [{ id: identifier }, { slug: identifier }],
     },
-    include: {
-      category: {
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          subdivision: true,
-        },
-      },
-    },
+    select: PUBLIC_CATALOG_ITEM_SELECT,
+  });
+
+  if (!item) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Catalog item not found");
+  }
+
+  return { ...item, effectivePrice: getEffectivePrice(item) };
+};
+
+/** Admin list: every item (published or not) with all columns. */
+const getAdminCatalogItems = async (
+  filters: IAdminCatalogItemFilterRequest,
+  pagination: ICatalogPagination
+) => {
+  const conditions = buildWhere(filters);
+  if (typeof filters.isPublished === "boolean") {
+    conditions.push({ isPublished: filters.isPublished });
+  }
+  const where: Prisma.CatalogItemWhereInput =
+    conditions.length > 0 ? { AND: conditions } : {};
+  const { page, limit } = pagination;
+
+  const [items, total] = await Promise.all([
+    prisma.catalogItem.findMany({
+      where,
+      include: ADMIN_CATALOG_ITEM_INCLUDE,
+      orderBy: LIST_ORDER,
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.catalogItem.count({ where }),
+  ]);
+
+  return { meta: { page, limit, total }, data: items };
+};
+
+const getAdminCatalogItem = async (id: string) => {
+  const item = await prisma.catalogItem.findUnique({
+    where: { id },
+    include: ADMIN_CATALOG_ITEM_INCLUDE,
   });
 
   if (!item) {
@@ -101,17 +154,68 @@ const getSingleCatalogItem = async (identifier: string): Promise<CatalogItem> =>
   return item;
 };
 
-const createCatalogItem = async (
-  payload: ICreateCatalogItemPayload,
-  file?: Express.Multer.File
-): Promise<CatalogItem> => {
+// The database enforces the same rule with a CHECK constraint; this gives the admin a clear message first.
+const assertSalePricing = (item: {
+  price: number | null;
+  isOnSale: boolean;
+  salePrice: number | null;
+}) => {
+  if (!item.isOnSale) return;
 
+  if (item.price === null || item.salePrice === null) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "An item on sale needs both a regular price and a sale price"
+    );
+  }
+
+  if (item.salePrice >= item.price) {
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "Sale price must be lower than the regular price"
+    );
+  }
+};
+
+const assertItemNumberIsFree = async (itemNumber: string, exceptId?: string) => {
+  const existing = await prisma.catalogItem.findUnique({
+    where: { itemNumber },
+    select: { id: true, title: true },
+  });
+
+  if (existing && existing.id !== exceptId) {
+    throw new ApiError(
+      httpStatus.CONFLICT,
+      `Item number ${itemNumber} is already used by "${existing.title}"`
+    );
+  }
+};
+
+const assertCategoryExists = async (categoryId: string) => {
   const category = await prisma.category.findUnique({
-    where: { id: payload.categoryId },
+    where: { id: categoryId },
+    select: { id: true },
   });
 
   if (!category) {
     throw new ApiError(httpStatus.NOT_FOUND, "Target category not found");
+  }
+};
+
+const createCatalogItem = async (
+  payload: ICreateCatalogItemPayload,
+  file?: Express.Multer.File
+): Promise<CatalogItem> => {
+  await assertCategoryExists(payload.categoryId);
+
+  const price = payload.price ?? null;
+  const isOnSale = payload.isOnSale ?? false;
+  const salePrice = payload.salePrice ?? null;
+  assertSalePricing({ price, isOnSale, salePrice });
+
+  const itemNumber = payload.itemNumber ?? null;
+  if (itemNumber) {
+    await assertItemNumberIsFree(itemNumber);
   }
 
   let slug = payload.slug ? generateSlug(payload.slug) : generateSlug(payload.title);
@@ -119,6 +223,7 @@ const createCatalogItem = async (
   // Check unique slug (avoid collision)
   const existingItem = await prisma.catalogItem.findUnique({
     where: { slug },
+    select: { id: true },
   });
 
   if (existingItem) {
@@ -126,7 +231,6 @@ const createCatalogItem = async (
   }
 
   let imageUrl: string | undefined = payload.imageUrl;
-
 
   if (file) {
     imageUrl = await fileUploadToS3(
@@ -138,19 +242,26 @@ const createCatalogItem = async (
     );
   }
 
+  // Every column is named explicitly: nothing from the request reaches the database by accident.
   const result = await prisma.catalogItem.create({
     data: {
-      ...payload,
+      categoryId: payload.categoryId,
+      title: payload.title,
       slug,
+      itemNumber,
+      mediaType: payload.mediaType,
+      subtitle: payload.subtitle,
+      description: payload.description,
       imageUrl,
+      price,
+      isOnSale,
+      salePrice,
+      length: payload.length ?? null,
+      buyUrl: payload.buyUrl || null,
       displayOrder: payload.displayOrder ?? 0,
       isPublished: payload.isPublished ?? true,
     },
-    include: {
-      category: {
-        select: { id: true, name: true, slug: true },
-      },
-    },
+    include: ADMIN_CATALOG_ITEM_INCLUDE,
   });
 
   return result;
@@ -169,11 +280,44 @@ const updateCatalogItem = async (
     throw new ApiError(httpStatus.NOT_FOUND, "Catalog item not found to update");
   }
 
+  if (payload.categoryId && payload.categoryId !== isExist.categoryId) {
+    await assertCategoryExists(payload.categoryId);
+  }
+
+  // Check the sale rule on the item as it will be after this update, not only on the fields sent.
+  assertSalePricing({
+    price: payload.price !== undefined ? payload.price : isExist.price,
+    isOnSale: payload.isOnSale !== undefined ? payload.isOnSale : isExist.isOnSale,
+    salePrice: payload.salePrice !== undefined ? payload.salePrice : isExist.salePrice,
+  });
+
+  if (payload.itemNumber && payload.itemNumber !== isExist.itemNumber) {
+    await assertItemNumberIsFree(payload.itemNumber, id);
+  }
+
+  // The slug is part of the public item URL, so it only changes when a new slug is
+  // sent on purpose. Renaming the title alone keeps existing links working.
+  let slug = isExist.slug;
+  if (payload.slug) {
+    const requestedSlug = generateSlug(payload.slug);
+    if (requestedSlug && requestedSlug !== isExist.slug) {
+      const slugOwner = await prisma.catalogItem.findUnique({
+        where: { slug: requestedSlug },
+        select: { id: true },
+      });
+      if (slugOwner) {
+        throw new ApiError(
+          httpStatus.CONFLICT,
+          "Another item already uses this slug"
+        );
+      }
+      slug = requestedSlug;
+    }
+  }
+
   let imageUrl = isExist.imageUrl;
 
- 
   if (file) {
-    const slug = payload.slug || isExist.slug;
     const newImageUrl = await fileUploadToS3(
       slug,
       "items",
@@ -186,36 +330,38 @@ const updateCatalogItem = async (
       try {
         await deleteFromS3ByUrl(isExist.imageUrl);
       } catch (err) {
-        console.error("Old S3 item image cleanup error:", err);
+        logger.error("Old S3 item image cleanup error:", err);
       }
     }
 
     imageUrl = newImageUrl;
   }
 
-
-  let slug = isExist.slug;
-  if (payload.title && payload.title !== isExist.title) {
-    slug = payload.slug ? generateSlug(payload.slug) : generateSlug(payload.title);
-  }
-
+  // `undefined` leaves a column untouched; an explicit `null` clears it.
   const result = await prisma.catalogItem.update({
     where: { id },
     data: {
-      ...payload,
+      categoryId: payload.categoryId,
+      title: payload.title,
       slug,
+      itemNumber: payload.itemNumber,
+      mediaType: payload.mediaType,
+      subtitle: payload.subtitle,
+      description: payload.description,
       imageUrl: imageUrl ?? undefined,
+      price: payload.price,
+      isOnSale: payload.isOnSale,
+      salePrice: payload.salePrice,
+      length: payload.length,
+      buyUrl: payload.buyUrl === undefined ? undefined : payload.buyUrl || null,
+      displayOrder: payload.displayOrder,
+      isPublished: payload.isPublished,
     },
-    include: {
-      category: {
-        select: { id: true, name: true, slug: true },
-      },
-    },
+    include: ADMIN_CATALOG_ITEM_INCLUDE,
   });
 
   return result;
 };
-
 
 const deleteCatalogItem = async (id: string): Promise<CatalogItem> => {
   const item = await prisma.catalogItem.findUnique({
@@ -234,7 +380,7 @@ const deleteCatalogItem = async (id: string): Promise<CatalogItem> => {
     try {
       await deleteFromS3ByUrl(item.imageUrl);
     } catch (err) {
-      console.error("S3 item image cleanup error on delete:", err);
+      logger.error("S3 item image cleanup error on delete:", err);
     }
   }
 
@@ -242,8 +388,10 @@ const deleteCatalogItem = async (id: string): Promise<CatalogItem> => {
 };
 
 export const CatalogItemService = {
-  getAllCatalogItems,
-  getSingleCatalogItem,
+  getPublicCatalogItems,
+  getPublicCatalogItem,
+  getAdminCatalogItems,
+  getAdminCatalogItem,
   createCatalogItem,
   updateCatalogItem,
   deleteCatalogItem,
