@@ -3,7 +3,10 @@ import prisma from "../../../shared/prisma";
 import logger from "../../../utils/logger";
 import config from "../../../config";
 
+import fs from "fs";
+import path from "path";
 import {
+  HEADER_CID,
   orderConfirmationTemplate,
   orderConfirmationText,
 } from "../../../helpers/email/orderConfirmation.template";
@@ -74,6 +77,9 @@ const enqueueOrderConfirmation = async (
   });
 };
 
+// Looked up from the project folder, which is where the server is started.
+const HEADER_IMAGE = path.join(process.cwd(), "assets", "email", "header.jpg");
+
 const sendOrderConfirmation = async (payload: IOrderConfirmationPayload) => {
   const content = {
     orderId: payload.orderId,
@@ -88,6 +94,7 @@ const sendOrderConfirmation = async (payload: IOrderConfirmationPayload) => {
       unitPrice: item.unitPrice,
     })),
     siteUrl: config.url.frontend_url,
+    hasHeaderImage: fs.existsSync(HEADER_IMAGE),
   };
 
   await sendMail({
@@ -96,6 +103,9 @@ const sendOrderConfirmation = async (payload: IOrderConfirmationPayload) => {
     html: orderConfirmationTemplate(content),
     text: orderConfirmationText(content),
     bcc: config.emailSender.order_copy_email,
+    ...(content.hasHeaderImage
+      ? { attachments: [{ filename: "header.jpg", path: HEADER_IMAGE, cid: HEADER_CID }] }
+      : {}),
   });
 };
 

@@ -8,7 +8,8 @@ import { fileFilter } from "../file/fileFilter";
 // Initialize S3 client
 export const s3Client = new S3Client({
   region: config.aws.region as string,
-  endpoint: "https://nyc3.digitaloceanspaces.com",
+  // The Space lives in one region (AWS_REGION, e.g. fra1 or nyc3); the endpoint must match it.
+  endpoint: `https://${config.aws.region}.digitaloceanspaces.com`,
   credentials: {
     accessKeyId: config.aws.accessKeyId as string,
     secretAccessKey: config.aws.secretAccessKey as string,
@@ -35,7 +36,11 @@ export const fileUploadToS3 = async (
     throw new Error("S3 bucket name is not defined in the configuration.");
   }
 
-  const fileName = `${folder}/${title}_${originalName}`;
+  // Every upload gets its own key. Re-using "<slug>_<original name>" meant a replacement image
+  // landed on the old address (still cached by browsers) and the cleanup of the "old" image then
+  // deleted the new one.
+  const safeName = originalName.replace(/[^A-Za-z0-9._-]+/g, "_").slice(-80);
+  const fileName = `${folder}/${title}_${Date.now()}_${safeName}`;
   const fileStream = fs.createReadStream(filePath);
 
   const command = new PutObjectCommand({
@@ -44,14 +49,16 @@ export const fileUploadToS3 = async (
     Body: fileStream,
     ContentType: mimeType,
     ACL: "public-read",
+    // Safe because the key never repeats.
+    CacheControl: "public, max-age=31536000, immutable",
   });
 
   try {
     await s3Client.send(command);
-    return `https://${bucketName}.nyc3.digitaloceanspaces.com/${fileName}`;
+    return `https://${bucketName}.${config.aws.region}.digitaloceanspaces.com/${fileName}`;
   } catch (error) {
     console.error("S3 Multipart Upload Error:", error);
-    throw new Error("Failed to upload large file to S3");
+    throw new Error("Image upload failed. Check the storage region, bucket name and keys in the server settings.");
   } finally {
     fs.unlinkSync(filePath); // Remove temporary file
   }

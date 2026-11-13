@@ -6,17 +6,7 @@ import validateRequest from "../../middlewares/validateRequest";
 import { AuthController } from "./auth.controller";
 import { authValidation } from "./auth.validation";
 
-import { UserController } from "../User/user.controller";
-import { UserValidation } from "../User/user.validation";
-
 const router = express.Router();
-
-// 0. User Registration (Public)
-router.post(
-  "/register",
-  validateRequest(UserValidation.createUserValidationSchema),
-  UserController.createUser
-);
 
 // 1. User Login (Rate limited)
 router.post(

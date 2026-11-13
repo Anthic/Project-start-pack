@@ -238,12 +238,16 @@ const updateUser = async (payload: Partial<TUser>, userId: string) => {
 const allUsers = async (
   filters: {
     searchTerm?: string;
+    status?: string;
   },
   options: IPaginationOptions
 ) => {
   const { limit, page, skip, sortBy, sortOrder } =
-    paginationHelpers.calculatePagination(options);
-  const { searchTerm } = filters;
+    paginationHelpers.calculatePagination({
+      ...options,
+      limit: Math.min(Number(options.limit) || 20, 100),
+    });
+  const { searchTerm, status } = filters;
 
   const andConditions: any[] = [];
 
@@ -255,6 +259,11 @@ const allUsers = async (
         { email: { contains: searchTerm, mode: "insensitive" } },
       ],
     });
+  }
+
+  // Only the two states the admin can switch between; DELETED accounts are never listed.
+  if (status === UserStatus.ACTIVE || status === UserStatus.SUSPENDED) {
+    andConditions.push({ status });
   }
 
   const whereConditions =
@@ -279,6 +288,7 @@ const allUsers = async (
         updatedAt: true,
         isVerified: true,
         status: true,
+        _count: { select: { orders: true } },
       },
       skip,
       take: limit,
@@ -297,17 +307,47 @@ const allUsers = async (
   return { meta: { page, limit, total }, data: users };
 };
 
-const updateStatus = async (userId: string, status: UserStatus) => {
+/** Admin accounts and the admin's own account can never be blocked or deleted from here. */
+const getManageableUser = async (userId: string, actorId: string) => {
   if (!userId) {
     throw new ApiError(httpStatus.BAD_REQUEST, "User ID is required");
   }
-  const existingUser = await prisma.user.findUnique({ where: { id: userId } });
-  if (!existingUser) {
+  const target = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, role: true, status: true },
+  });
+  if (!target || target.status === UserStatus.DELETED) {
     throw new ApiError(httpStatus.NOT_FOUND, "User not found");
   }
-  const user = await prisma.user.update({
-    where: { id: userId },
-    data: { status },
+  if (target.id === actorId) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "You cannot change your own account");
+  }
+  if (target.role === UserRole.ADMIN) {
+    throw new ApiError(httpStatus.FORBIDDEN, "Admin accounts cannot be blocked or deleted");
+  }
+  return target;
+};
+
+const updateStatus = async (userId: string, status: UserStatus, actorId: string) => {
+  await getManageableUser(userId, actorId);
+
+  const user = await prisma.$transaction(async (tx) => {
+    const updated = await tx.user.update({
+      where: { id: userId },
+      data: { status },
+    });
+    // A blocked person is signed out everywhere straight away.
+    if (status !== UserStatus.ACTIVE) {
+      await tx.session.deleteMany({ where: { userId } });
+    }
+    await tx.auditLog.create({
+      data: {
+        userId: actorId,
+        action: status === UserStatus.ACTIVE ? "USER_UNBLOCKED" : "USER_BLOCKED",
+        details: `user=${userId}`,
+      },
+    });
+    return updated;
   });
 
   return {
@@ -320,10 +360,28 @@ const updateStatus = async (userId: string, status: UserStatus) => {
   };
 };
 
+/**
+ * Permanently removes a customer account. Their orders stay (the link to the account is
+ * cleared, the buyer's email and the order lines remain), and sessions are removed with the user.
+ */
+const deleteUser = async (userId: string, actorId: string) => {
+  await getManageableUser(userId, actorId);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.user.delete({ where: { id: userId } });
+    await tx.auditLog.create({
+      data: { userId: actorId, action: "USER_DELETED", details: `user=${userId}` },
+    });
+  });
+
+  return { id: userId };
+};
+
 export const UserService = {
   createUser,
   createSocialUser,
   updateUser,
   allUsers,
   updateStatus,
+  deleteUser,
 };

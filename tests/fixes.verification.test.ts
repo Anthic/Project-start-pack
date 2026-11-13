@@ -232,52 +232,27 @@ describe("Bug Fixes Verification Suite", () => {
     });
   });
 
-  // ── Fix 4: User Routes Validation & /api/v1/auth/register ────────────────────
-  describe("Fix 4: User Routes Validation & /api/v1/auth/register Endpoint", () => {
-    it("POST /api/v1/auth/register should fail validation if required fields are missing", async () => {
-      const response = await request(app)
-        .post("/api/v1/auth/register")
-        .send({
-          email: "invalid-email",
-          password: "short",
-        });
-
-      expect(response.status).toBe(400);
-      expect(response.body.success).toBe(false);
-    });
-
-    it("POST /api/v1/auth/register should succeed with valid registration payload", async () => {
-      vi.mocked(prisma.user.findUnique).mockResolvedValue(null);
-      vi.mocked(prisma.user.create).mockResolvedValue({
-        id: "user_reg_99",
+  // ── Fix 4: There is no public sign-up ────────────────────────────────────────
+  describe("Fix 4: public sign-up is not exposed", () => {
+    it("POST /api/v1/auth/register does not exist", async () => {
+      const response = await request(app).post("/api/v1/auth/register").send({
         firstName: "Valid",
-        lastName: "Register",
         email: "valid@example.com",
-        role: "USER",
-      } as any);
+        password: "Password@1234",
+        privacyPolicyAccepted: true,
+      });
 
-      const response = await request(app)
-        .post("/api/v1/auth/register")
-        .send({
-          firstName: "Valid",
-          lastName: "Register",
-          email: "valid@example.com",
-          password: "Password@1234",
-          privacyPolicyAccepted: true,
-        });
-
-      expect(response.status).toBe(200);
-      expect(response.body.success).toBe(true);
-      expect(response.body.message).toContain("Check your email for OTP");
+      expect(response.status).toBe(404);
     });
 
-    it("POST /api/v1/user/create-user should also reject invalid body with 400", async () => {
-      const response = await request(app)
-        .post("/api/v1/user/create-user")
-        .send({});
+    it("POST /api/v1/user/create-user does not exist", async () => {
+      const response = await request(app).post("/api/v1/user/create-user").send({
+        firstName: "Valid",
+        email: "valid@example.com",
+        password: "Password@1234",
+      });
 
-      expect(response.status).toBe(400);
-      expect(response.body.success).toBe(false);
+      expect(response.status).toBe(404);
     });
   });
 });

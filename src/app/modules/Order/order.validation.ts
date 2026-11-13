@@ -47,7 +47,27 @@ const adminOrderListQuerySchema = z.object({
   searchTerm: z.string().trim().max(100).optional(),
 });
 
+const adminOverviewQuerySchema = z.object({
+  // Only the ranges the dashboard offers.
+  days: z.coerce.number().int().refine((n) => [7, 30, 90].includes(n), "days must be 7, 30 or 90").optional().default(30),
+});
+
+const adminCustomerListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(10000).optional().default(1),
+  limit: z.coerce.number().int().min(1).max(100).optional().default(20),
+  searchTerm: z.string().trim().max(100).optional(),
+});
+
+const adminEmailListQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(10000).optional().default(1),
+  limit: z.coerce.number().int().min(1).max(100).optional().default(20),
+  status: z.enum(["PENDING", "PROCESSING", "SENT", "FAILED"]).optional(),
+});
+
 export const OrderValidation = {
+  adminEmailListQuerySchema,
+  adminCustomerListQuerySchema,
+  adminOverviewQuerySchema,
   createCheckoutSessionZodSchema,
   capturePayPalOrderZodSchema,
   adminOrderListQuerySchema,

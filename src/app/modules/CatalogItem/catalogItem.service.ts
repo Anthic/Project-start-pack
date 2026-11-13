@@ -131,7 +131,8 @@ const getAdminCatalogItems = async (
     prisma.catalogItem.findMany({
       where,
       include: ADMIN_CATALOG_ITEM_INCLUDE,
-      orderBy: LIST_ORDER,
+      // Same category order as the shop, so the first dashboard page matches the first shop category.
+      orderBy: [{ category: { displayOrder: "asc" } }, ...LIST_ORDER],
       skip: (page - 1) * limit,
       take: limit,
     }),

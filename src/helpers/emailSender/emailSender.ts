@@ -6,6 +6,8 @@ interface IEmailOptions {
   bcc?: string;
   /** Plain-text alternative of the HTML body (helps with spam filters). */
   text?: string;
+  /** Pictures sent inside the mail itself (cid), so they show even when images are hosted nowhere. */
+  attachments?: { filename: string; path: string; cid: string }[];
 }
 
 const emailSender = async (
@@ -53,6 +55,7 @@ const emailSender = async (
     to: email,
     ...(options.bcc ? { bcc: options.bcc } : {}),
     ...(options.text ? { text: options.text } : {}),
+    ...(options.attachments?.length ? { attachments: options.attachments } : {}),
     subject,
     html,
   };
@@ -63,7 +66,11 @@ const emailSender = async (
     console.log("Email sent successfully: " + info.response);
   } catch (error) {
     console.error("Error sending email:", error);
-    throw new ApiError(500, "Error sending email");
+    // Keep the real reason (wrong password, blocked port, bad certificate...) so the
+    // dashboard's Emails page can show it instead of a vague message.
+    const e = error as { code?: string; responseCode?: number; message?: string };
+    const reason = [e.code, e.responseCode, e.message].filter(Boolean).join(" ").slice(0, 300);
+    throw new ApiError(500, `Error sending email${reason ? `: ${reason}` : ""}`);
   }
 };
 

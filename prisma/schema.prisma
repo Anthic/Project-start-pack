@@ -172,6 +172,28 @@ model CatalogItem {
   @@map("catalog_items")
 }
 
+// Events shown on the public /events page. Times are stored in UTC; `timezone` is the
+// IANA zone the event is announced in (the client works in Pacific time).
+model Event {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  // Stored as UTC instants. Admins enter, and visitors see, Pacific time.
+  startsAt    DateTime
+  endsAt      DateTime
+  // Short text for the list; when empty the list shows the start of `description`.
+  excerpt     String?  @db.Text
+  description String?  @db.Text
+  // Optional join link; shown in the event's pop-up when present.
+  zoomLink    String?
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, startsAt])
+  @@map("events")
+}
+
 model Order {
   id                String           @id @default(cuid())
   orderNumber       Int?             @unique @default(autoincrement())

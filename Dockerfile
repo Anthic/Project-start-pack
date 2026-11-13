@@ -50,6 +50,7 @@ RUN mkdir -p /app/logs /app/uploads && \
 COPY --from=builder --chown=appuser:appgroup /app/package.json ./package.json
 COPY --from=builder --chown=appuser:appgroup /app/node_modules ./node_modules
 COPY --from=builder --chown=appuser:appgroup /app/prisma ./prisma
+COPY --chown=appuser:appgroup assets ./assets
 COPY --from=builder --chown=appuser:appgroup /app/dist ./dist
 
 # Switch to non-root user

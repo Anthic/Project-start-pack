@@ -2,6 +2,7 @@ import { MediaType, PrismaClient, SubdivisionType, UserRole, UserStatus } from "
 import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
 import path from "path";
+import { pacificToUtc } from "../src/app/modules/Event/event.time";
 
 // Load environment variables
 dotenv.config({ path: path.join(__dirname, "../.env") });
@@ -1266,6 +1267,54 @@ async function main() {
     itemCount++;
   }
   console.log(`   ✔ ${itemCount} Galexis Catalog Items Seeded with Prices & Delivery URLs!\n`);
+
+  // ─── Events shown on /events (the two that used to be written into the page) ───
+  const seedEvents = [
+    {
+      slug: "ask-galexis-2021-06-06",
+      title: "Ask Galexis",
+      date: "2021-06-06",
+      start: "15:00",
+      end: "17:30",
+      excerpt:
+        "June 6th, 2021, from 3:00 PM – 5:30 PM Pacific Time. Ask Galexis A Q&A with Galexis Curious? Want to know more about what's going on in the world? In your life? Where we are all heading? Practical magic? Healing relationships, money, and health issues? Exploring Esoteric mysteries? Galexis has some perspectives and answers to ...",
+      description:
+        "Join us for an expansive live Q&A session with Galexis. Explore global shifts, esoteric mysteries, and practical magic to elevate your daily reality. Galexis addresses questions submitted by attendees regarding personal transformation, overcoming fear, navigating energetic changes, and grounding into divine alignment.",
+    },
+    {
+      slug: "healing-the-destructive-ego-2021-03-28",
+      title: "Healing the Destructive Ego",
+      date: "2021-03-28",
+      start: "14:00",
+      end: "18:30",
+      excerpt:
+        "March 28th, 2021, Live online from 2 PM to 6:30 PM Pacific Time. Healing the Destructive Ego Becoming your Authentic Self Are you comfortable being visible? Do you take things personally? Try to not offend anyone? Feel you can't speak your mind freely without triggering rejection? If any of these sound familiar, you have a ...",
+      description:
+        "Live online channeled masterclass. Galexis guides you through recognizing and dismantling destructive ego structures. Learn to separate your true essence from fear-based conditioning, cultivate authentic self-expression, and experience unconditional safety in your Divine Core.",
+    },
+  ];
+
+  let eventCount = 0;
+  for (const e of seedEvents) {
+    const startsAt = pacificToUtc(e.date, e.start);
+    const endsAt = pacificToUtc(e.date, e.end);
+    if (!startsAt || !endsAt) throw new Error(`Bad seed event time: ${e.slug}`);
+    await prisma.event.upsert({
+      where: { slug: e.slug },
+      update: {},
+      create: {
+        slug: e.slug,
+        title: e.title,
+        startsAt,
+        endsAt,
+        excerpt: e.excerpt,
+        description: e.description,
+        isPublished: true,
+      },
+    });
+    eventCount++;
+  }
+  console.log(`   ✔ ${eventCount} Events Seeded!\n`);
 
   console.log("🎉 Database Seeding Complete!\n");
 }

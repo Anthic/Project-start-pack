@@ -12,8 +12,10 @@ export interface IOrderConfirmationData {
   totalAmount: number;
   currency: string;
   items: IOrderConfirmationItem[];
-  /** Public website address (used for the logo image). Without it a text logo is shown. */
+  /** Public website address. Only used by the text fallback of the header. */
   siteUrl?: string | null;
+  /** True when the header picture is attached to the mail under HEADER_CID. */
+  hasHeaderImage?: boolean;
 }
 
 const escapeHtml = (value: string) =>
@@ -24,15 +26,18 @@ const escapeHtml = (value: string) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
-// Website palette (see app/globals.css): dark purple background, lilac accent.
+// Light palette taken from the website: soft lilac page, white card, purple accent.
+// The banner is the only dark-toned part, as on the website pages.
 const COLOR = {
-  page: "#0d0418",
-  card: "#1c0d2e",
-  panel: "#120624",
-  border: "#3b1d5c",
-  accent: "#dca7ff",
-  text: "#ffffff",
-  muted: "#b9a6cc",
+  page: "#F6F0FC",
+  card: "#ffffff",
+  panel: "#F8F1FF",
+  border: "#E9DDF5",
+  accent: "#7B3FC0",
+  badge: "#EFE2FB",
+  text: "#2A1B3D",
+  muted: "#6F6082",
+  bannerFallback: "#6D35B0",
 };
 const HEADING_FONT = "'Cooper Black','Cooper','Fraunces',Georgia,serif";
 const BODY_FONT = "'DM Sans',Arial,Helvetica,sans-serif";
@@ -54,8 +59,10 @@ const logoBlock = (siteUrl?: string | null) => {
   if (base) {
     return `<img src="${escapeHtml(base)}/images/mainLogo.png" alt="Galexis" width="150" style="display:block;margin:0 auto;border:0;outline:none;height:auto;max-width:150px;" />`;
   }
-  return `<span style="font-family:${HEADING_FONT};font-size:30px;color:${COLOR.text};letter-spacing:1px;">Galexis</span>`;
+  return `<span style="font-family:${HEADING_FONT};font-size:30px;color:#ffffff;letter-spacing:1px;">Galexis</span>`;
 };
+
+export const HEADER_CID = "galexis-header";
 
 export const orderConfirmationTemplate = (data: IOrderConfirmationData) => {
   const orderNumber = formatOrderNumber(data);
@@ -63,7 +70,7 @@ export const orderConfirmationTemplate = (data: IOrderConfirmationData) => {
   const itemRows = data.items
     .map((item) => {
       const number = item.itemNumber
-        ? `<span style="display:inline-block;margin-right:8px;padding:2px 8px;border-radius:10px;background:${COLOR.border};color:${COLOR.accent};font-size:12px;font-weight:bold;">${escapeHtml(
+        ? `<span style="display:inline-block;margin-right:8px;padding:2px 8px;border-radius:10px;background:${COLOR.badge};color:${COLOR.accent};font-size:12px;font-weight:bold;">${escapeHtml(
             item.itemNumber
           )}</span>`
         : "";
@@ -94,7 +101,7 @@ export const orderConfirmationTemplate = (data: IOrderConfirmationData) => {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="color-scheme" content="dark light" />
+  <meta name="color-scheme" content="light" />
   <title>Purchase receipt - Galexis</title>
 </head>
 <body style="margin:0;padding:0;background:${COLOR.page};" bgcolor="${COLOR.page}">
@@ -103,14 +110,19 @@ export const orderConfirmationTemplate = (data: IOrderConfirmationData) => {
       <td align="center" style="padding:28px 12px;">
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
           <tr>
-            <td height="4" bgcolor="#7a00ff" style="height:4px;line-height:4px;font-size:0;border-radius:4px 4px 0 0;background:#7a00ff;background-image:linear-gradient(90deg,#0700ff 0%,#7a00ff 30%,#9900ff 60%,#dca7ff 100%);">&nbsp;</td>
+            ${
+              data.hasHeaderImage
+                ? `<td bgcolor="${COLOR.bannerFallback}" style="background:${COLOR.bannerFallback};border-radius:16px 16px 0 0;font-size:0;line-height:0;">
+              <img src="cid:${HEADER_CID}" alt="Thank you for your purchase" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:16px 16px 0 0;font-family:${HEADING_FONT};font-size:26px;line-height:1.3;color:#ffffff;text-align:center;" />
+            </td>`
+                : `<td align="center" valign="middle" bgcolor="${COLOR.bannerFallback}" style="background:${COLOR.bannerFallback};border-radius:16px 16px 0 0;padding:34px 24px 38px 24px;">
+              <div style="margin:0 0 18px 0;">${logoBlock(data.siteUrl)}</div>
+              <h1 style="margin:0;font-family:${HEADING_FONT};font-size:30px;line-height:1.25;font-weight:bold;letter-spacing:0.5px;color:#ffffff;">Thank you for your purchase</h1>
+            </td>`
+            }
           </tr>
           <tr>
-            <td align="center" style="padding:28px 0 22px 0;">${logoBlock(data.siteUrl)}</td>
-          </tr>
-          <tr>
-            <td bgcolor="${COLOR.card}" style="background:${COLOR.card};border:1px solid ${COLOR.border};border-radius:16px;padding:32px 28px;">
-              <h1 style="margin:0 0 20px 0;font-family:${HEADING_FONT};font-size:28px;line-height:1.25;font-weight:normal;color:${COLOR.text};">Thank you for your purchase</h1>
+            <td bgcolor="${COLOR.card}" style="background:${COLOR.card};border:1px solid ${COLOR.border};border-top:0;border-radius:0 0 16px 16px;padding:30px 28px;">
               ${greeting}
               <p style="margin:0 0 4px 0;font-family:${BODY_FONT};font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:${COLOR.accent};">Receipt for order</p>
               <p style="margin:0 0 20px 0;font-family:${HEADING_FONT};font-size:26px;color:${COLOR.text};"><strong style="font-weight:normal;">${escapeHtml(

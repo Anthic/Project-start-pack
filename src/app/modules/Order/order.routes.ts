@@ -46,6 +46,11 @@ router.post(
 
 // Admin: who bought what, and whether the client has emailed the links yet.
 // Declared before "/:id/status" so "admin" is never read as an order id.
+router.get("/admin/customers", auth(UserRole.ADMIN), OrderAdminController.getCustomers);
+router.get("/admin/customers/export", auth(UserRole.ADMIN), OrderAdminController.exportCustomers);
+router.get("/admin/emails", auth(UserRole.ADMIN), OrderAdminController.getEmails);
+router.post("/admin/emails/:id/retry", auth(UserRole.ADMIN), OrderAdminController.retryEmail);
+router.get("/admin/overview", auth(UserRole.ADMIN), OrderAdminController.getOverview);
 router.get("/admin", auth(UserRole.ADMIN), OrderAdminController.getOrders);
 router.get("/admin/:id", auth(UserRole.ADMIN), OrderAdminController.getOrderById);
 router.patch(

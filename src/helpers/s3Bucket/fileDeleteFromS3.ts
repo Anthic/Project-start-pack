@@ -4,7 +4,7 @@ import config from "../../config";
 // Initialize S3 client
 const s3Client = new S3Client({
   region: config.aws.region as string,
-  endpoint: "https://nyc3.digitaloceanspaces.com",
+  endpoint: `https://${config.aws.region}.digitaloceanspaces.com`,
   credentials: {
     accessKeyId: config.aws.accessKeyId as string,
     secretAccessKey: config.aws.secretAccessKey as string,
