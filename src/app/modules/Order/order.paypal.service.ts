@@ -4,6 +4,7 @@ import {
   type Order as PayPalOrder,
 } from "@paypal/paypal-server-sdk";
 import {
+  OrderEventType,
   OrderStatus,
   PaymentProvider,
   PaymentStatus,
@@ -13,9 +14,11 @@ import config from "../../../config";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 import logger from "../../../utils/logger";
+import { CURRENCY, fromCents, toCents } from "../../../utils/money";
 import { paypalOrdersController } from "../../../helpers/paypal/paypal";
 import { OutboxService } from "../Outbox/outbox.service";
 import { PAYABLE_STATES } from "./order.constants";
+import { recordOrderEvent } from "./order.events";
 import { displayNameWithNumber, priceCart } from "./order.pricing";
 import {
   ICapturePayPalOrderPayload,
@@ -76,7 +79,7 @@ const createPayPalOrder = async (
     })
   );
 
-  const totalAmount = totalCents / 100;
+  const totalAmount = fromCents(totalCents);
   const totalValue = totalAmount.toFixed(2);
 
   // PENDING order
@@ -87,7 +90,7 @@ const createPayPalOrder = async (
       customerName: customerName || null,
       status: OrderStatus.PENDING,
       totalAmount,
-      currency: "USD",
+      currency: CURRENCY,
       provider: PaymentProvider.PAYPAL,
       items: { create: orderItemsData },
     },
@@ -197,7 +200,7 @@ const finalizePayPalPayment = async (
       return false;
     }
 
-    const expectedCents = Math.round(order.totalAmount * 100);
+    const expectedCents = toCents(order.totalAmount);
     const mismatch =
       info.amountCents !== expectedCents || info.currency !== order.currency;
 
@@ -208,7 +211,7 @@ const finalizePayPalPayment = async (
         orderId,
         provider: PaymentProvider.PAYPAL,
         providerPaymentId: info.captureId,
-        amount: info.amountCents / 100,
+        amount: fromCents(info.amountCents),
         currency: info.currency,
         status: PaymentStatus.COMPLETED,
         rawPayload: info.raw,
@@ -233,6 +236,7 @@ const finalizePayPalPayment = async (
 
     if (updated.count === 1) {
       logger.info(`PayPal order ${orderId} transitioned to PAID`);
+      await recordOrderEvent(tx, orderId, OrderEventType.PAID);
       await OutboxService.enqueueOrderConfirmation(tx, orderId);
       return true;
     }
@@ -276,7 +280,7 @@ const settleFromPayPalOrder = async (
     paypalOrderId,
     captureId: capture.id,
     captureStatus: String(capture.status),
-    amountCents: Math.round(parseFloat(capture.amount.value) * 100),
+    amountCents: toCents(parseFloat(capture.amount.value)),
     currency: String(capture.amount.currencyCode).toUpperCase(),
     raw: ppOrder as unknown as Prisma.InputJsonValue,
   });

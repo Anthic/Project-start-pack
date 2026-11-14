@@ -1,6 +1,8 @@
 import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import compression from "compression";
+import { latencyMiddleware } from "./app/middlewares/latency";
 import express, { Application, NextFunction, Request, Response } from "express";
 import httpStatus from "http-status";
 import path from "path";
@@ -49,6 +51,9 @@ export const corsOptions = {
 // Middleware setup
 app.use(helmet());
 app.use(cors(corsOptions));
+// Smaller JSON responses matter most on a long network path to the admin.
+app.use(compression());
+app.use(latencyMiddleware);
 
 //stripe webhook : raw body, express.json() er AGE
 app.post(

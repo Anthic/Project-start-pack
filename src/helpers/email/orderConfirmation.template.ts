@@ -1,3 +1,4 @@
+import { roundMoney } from "../../utils/money";
 export interface IOrderConfirmationItem {
   title: string;
   itemNumber?: string | null;
@@ -52,7 +53,7 @@ const formatOrderNumber = (data: IOrderConfirmationData) =>
     : data.orderId;
 
 const lineTotal = (item: IOrderConfirmationItem, data: IOrderConfirmationData) =>
-  (item.unitPrice ? item.unitPrice * item.quantity : data.totalAmount).toFixed(2);
+  roundMoney(item.unitPrice ? item.unitPrice * item.quantity : data.totalAmount).toFixed(2);
 
 const logoBlock = (siteUrl?: string | null) => {
   const base = siteUrl && /^https?:\/\//i.test(siteUrl) ? siteUrl.replace(/\/+$/, "") : null;

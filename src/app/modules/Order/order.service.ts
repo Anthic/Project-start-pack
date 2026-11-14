@@ -1,4 +1,4 @@
-import { OrderStatus, PaymentProvider, PaymentStatus, Prisma } from "@prisma/client";
+import { OrderEventType, OrderStatus, PaymentProvider, PaymentStatus, Prisma } from "@prisma/client";
 import {
   ICheckoutSessionResponse,
   ICreateCheckoutSessionPayload,
@@ -10,8 +10,10 @@ import prisma from "../../../shared/prisma";
 import Stripe from "stripe";
 import stripe from "../../../helpers/stripe/stripe";
 import logger from "../../../utils/logger";
+import { CURRENCY, fromCents, toCents } from "../../../utils/money";
 import { OutboxService } from "../Outbox/outbox.service";
 import { PAYABLE_STATES } from "./order.constants";
+import { recordOrderEvent } from "./order.events";
 import { displayNameWithNumber, priceCart } from "./order.pricing";
 
 const isUniqueViolation = (e: unknown) =>
@@ -41,7 +43,7 @@ const createStripeCheckoutSession = async (
   const lineItemsForStripe: Stripe.Checkout.SessionCreateParams.LineItem[] =
     lines.map(({ catalogItem, quantity, unitCents }) => ({
       price_data: {
-        currency: "usd",
+        currency: CURRENCY.toLowerCase(),
         product_data: {
           name: displayNameWithNumber(catalogItem),
           description: catalogItem.subtitle || undefined,
@@ -51,7 +53,7 @@ const createStripeCheckoutSession = async (
       quantity,
     }));
 
-  const totalAmount = totalCents / 100;
+  const totalAmount = fromCents(totalCents);
   const order = await prisma.order.create({
     data: {
       userId: userId || null,
@@ -59,7 +61,7 @@ const createStripeCheckoutSession = async (
       customerName: customerName || null,
       status: OrderStatus.PENDING,
       totalAmount,
-      currency: "USD",
+      currency: CURRENCY,
       provider: PaymentProvider.STRIPE,
       items: { create: orderItemsData },
     },
@@ -194,7 +196,7 @@ const markOrderPaid = async (session: Stripe.Checkout.Session) => {
       );
     }
 
-    const expectedCents = Math.round(order.totalAmount * 100);
+    const expectedCents = toCents(order.totalAmount);
     const paymentRef = (session.payment_intent as string) || session.id;
     const mismatch =
       session.amount_total !== expectedCents ||
@@ -207,7 +209,7 @@ const markOrderPaid = async (session: Stripe.Checkout.Session) => {
         orderId,
         provider: PaymentProvider.STRIPE,
         providerPaymentId: paymentRef,
-        amount: (session.amount_total ?? 0) / 100,
+        amount: fromCents(session.amount_total ?? 0),
         currency: (session.currency ?? "usd").toUpperCase(),
         status: PaymentStatus.COMPLETED,
         rawPayload: session as unknown as Prisma.InputJsonValue,
@@ -232,6 +234,7 @@ const markOrderPaid = async (session: Stripe.Checkout.Session) => {
 
     if (updated.count === 1) {
       logger.info(`Order ${orderId} transitioned to PAID`);
+      await recordOrderEvent(tx, orderId, OrderEventType.PAID);
       // PAID + token + outbox, shob ek transaction e
       await OutboxService.enqueueOrderConfirmation(tx, orderId);
       return true;

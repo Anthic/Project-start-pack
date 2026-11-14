@@ -1,7 +1,9 @@
 // datasource and generator setup
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url       = env("DATABASE_URL")
+  // Migrations need a direct connection. The pooled one cannot take the advisory lock.
+  directUrl = env("DIRECT_URL")
 }
 
 generator client {
@@ -208,12 +210,17 @@ model Order {
   providerSessionId String?
   items             OrderItem[]
   payments          Payment[]
-  downloadTokens    DownloadToken[]
   paidAt            DateTime?
+  // Set when the client marks the links as emailed (status FULFILLED).
+  fulfilledAt       DateTime?
+  fulfilledById     String?
+  fulfillmentNote   String?
+  events            OrderEvent[]
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
 
   @@index([customerEmail])
+  @@index([status, paidAt])
   @@index([status])
   @@index([providerSessionId])
   @@index([status, createdAt])
@@ -226,13 +233,14 @@ model OrderItem {
   
   catalogItemId  String?
   catalogItem    CatalogItem? @relation(fields: [catalogItemId], references: [id], onDelete: SetNull)
-  downloadTokens DownloadToken[]  
   itemTitle      String       
   itemNumber     String?     
   unitPrice      Float        
   quantity       Int          @default(1)
   deliveryUrl    String?      
   createdAt      DateTime     @default(now())
+  @@index([orderId])
+  @@index([catalogItemId])
   @@map("order_items")
 }
 model Payment {
@@ -248,6 +256,7 @@ model Payment {
   rawPayload         Json?          
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
+  @@index([orderId])
   @@map("payments")
 }
 model WebhookEvent {
@@ -277,19 +286,6 @@ model IdempotencyKey {
   @@index([expiresAt])
   @@map("idempotency_keys")
 }
-model DownloadToken {
-  id            String     @id @default(cuid())
-  orderId       String
-  order         Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  orderItemId   String?
-  orderItem     OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
-  tokenHash     String     @unique
-  expiresAt     DateTime
-  downloadsLeft Int
-  createdAt     DateTime   @default(now())
-  @@index([orderId])
-  @@map("download_tokens")
-}
 model OutboxEvent {
   id          String       @id @default(cuid())
   type        String
@@ -308,3 +304,118 @@ model OutboxEvent {
   @@map("outbox_events")
 }
 
+enum BlogMediaType {
+  AUDIO
+  VIDEO
+}
+
+model BlogPost {
+  id          String        @id @default(cuid())
+  title       String
+  slug        String        @unique
+  subtitle    String?
+  // Paragraphs are separated by a blank line.
+  description String        @db.Text
+  mediaType   BlogMediaType @default(AUDIO)
+  coverUrl    String?
+  // An uploaded file's address, or a pasted YouTube / Vimeo / direct link.
+  mediaUrl    String?
+  // Free text such as "24:18".
+  duration    String?
+  publishedAt DateTime      @default(now())
+  isPublished Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([isPublished, publishedAt])
+  @@map("blog_posts")
+}
+
+enum OrderEventType {
+  PAID
+  LINKS_SENT
+  LINKS_UNSENT
+  REFUNDED
+  NOTE_ADDED
+  EMAIL_SENT
+  EMAIL_FAILED
+}
+
+// One timeline per order: who did what, and when. AuditLog stays for logins.
+model OrderEvent {
+  id        String         @id @default(cuid())
+  orderId   String
+  order     Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type      OrderEventType
+  // null = the system did it (webhook, worker)
+  actorId   String?
+  meta      Json?
+  createdAt DateTime       @default(now())
+
+  @@index([orderId, createdAt])
+  @@map("order_events")
+}
+
+// Private admin note about a customer. A customer is a lower-cased email address.
+model CustomerNote {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  note        String   @db.Text
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("customer_notes")
+}
+
+enum AlertType {
+  LINK_OVERDUE
+  ORDER_STUCK_PENDING
+  EMAIL_FAILED
+  PAYMENT_MISMATCH
+  DISPUTE_OR_REFUND
+  WEBHOOK_FAILING
+  NO_SALES
+}
+
+enum AlertSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum AlertStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+model Alert {
+  id               String        @id @default(cuid())
+  type             AlertType
+  severity         AlertSeverity
+  // One row per live problem, e.g. "LINK_OVERDUE:<orderId>".
+  dedupeKey        String        @unique
+  orderId          String?
+  message          String
+  meta             Json?
+  status           AlertStatus   @default(OPEN)
+  firstSeenAt      DateTime      @default(now())
+  lastSeenAt       DateTime      @default(now())
+  resolvedAt       DateTime?
+  acknowledgedById String?
+  notifiedAt       DateTime?
+
+  @@index([status, severity])
+  @@map("alerts")
+}
+
+// A single row (id = "default") holding the thresholds the client can change.
+model AlertSetting {
+  id                  String  @id @default("default")
+  linkOverdueHours    Int     @default(12)
+  pendingStuckMinutes Int     @default(30)
+  noSalesDays         Int     @default(0)
+  notifyEmail         String?
+
+  @@map("alert_settings")
+}

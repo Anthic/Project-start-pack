@@ -5,6 +5,7 @@ vi.mock("../src/shared/prisma", () => {
   const tx = {
     order: { updateMany: vi.fn() },
     auditLog: { create: vi.fn() },
+    orderEvent: { create: vi.fn() },
   };
   return {
     default: {
@@ -36,8 +37,14 @@ describe("Admin orders: marking that the links were emailed", () => {
 
     expect(tx.order.updateMany).toHaveBeenCalledWith({
       where: { id: "ord_1", status: OrderStatus.PAID },
-      data: { status: OrderStatus.FULFILLED },
+      data: {
+        status: OrderStatus.FULFILLED,
+        fulfilledAt: expect.any(Date),
+        fulfilledById: "admin_1",
+        fulfillmentNote: null,
+      },
     });
+    expect(tx.orderEvent.create).toHaveBeenCalledTimes(1);
     expect(tx.auditLog.create).toHaveBeenCalledWith({
       data: { userId: "admin_1", action: "ORDER_LINKS_SENT", details: "order=ord_1" },
     });

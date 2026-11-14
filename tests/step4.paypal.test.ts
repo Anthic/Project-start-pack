@@ -229,6 +229,7 @@ describe("Step 4 & 5: PayPal Service & Order Reconciliation Tests", () => {
           findUnique: vi.fn().mockResolvedValue(null),
           upsert: vi.fn().mockResolvedValue({}),
         },
+        orderEvent: { create: vi.fn() },
       };
 
       (prisma.$transaction as any).mockImplementation((cb: any) => cb(mockTx));

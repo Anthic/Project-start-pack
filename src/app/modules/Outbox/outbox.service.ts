@@ -1,4 +1,4 @@
-import { OutboxEvent, OutboxStatus, Prisma } from "@prisma/client";
+import { OrderEventType, OutboxEvent, OutboxStatus, Prisma } from "@prisma/client";
 import prisma from "../../../shared/prisma";
 import logger from "../../../utils/logger";
 import config from "../../../config";
@@ -13,6 +13,7 @@ import {
 import { sendMail } from "../../../emails/sendMail";
 
 export const ORDER_CONFIRMATION = "ORDER_CONFIRMATION";
+export const ALERT = "ALERT";
 
 const MAX_ATTEMPTS = 5;
 const BATCH_SIZE = 10;
@@ -109,12 +110,42 @@ const sendOrderConfirmation = async (payload: IOrderConfirmationPayload) => {
   });
 };
 
+interface IAlertPayload {
+  subject: string;
+  text: string;
+  to: string;
+}
+
+const sendAlertEmail = async (payload: IAlertPayload) => {
+  const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  await sendMail({
+    to: payload.to,
+    subject: payload.subject,
+    text: payload.text,
+    html: `<pre style="font-family:inherit;white-space:pre-wrap">${esc(payload.text)}</pre>`,
+  });
+};
+
+/** Timeline entry for the order. A failure here must never change the email result. */
+const recordEmailEvent = async (orderId: string, type: OrderEventType, error?: string) => {
+  try {
+    await prisma.orderEvent.create({
+      data: { orderId, type, meta: error ? { error: error.slice(0, 300) } : undefined },
+    });
+  } catch (err) {
+    logger.warn(`Could not record ${type} for order ${orderId}: ${err instanceof Error ? err.message : err}`);
+  }
+};
+
 const dispatch = async (event: OutboxEvent) => {
   try {
     if (event.type === ORDER_CONFIRMATION) {
       await sendOrderConfirmation(
         event.payload as unknown as IOrderConfirmationPayload
       );
+      await recordEmailEvent(event.orderId, OrderEventType.EMAIL_SENT);
+    } else if (event.type === ALERT) {
+      await sendAlertEmail(event.payload as unknown as IAlertPayload);
     } else {
       throw new Error(`Unknown outbox event type: ${event.type}`);
     }
@@ -147,6 +178,9 @@ const dispatch = async (event: OutboxEvent) => {
       logger.error(
         `OUTBOX FAILED permanently: type=${event.type} order=${event.orderId} error=${message}`
       );
+      if (event.type === ORDER_CONFIRMATION) {
+        await recordEmailEvent(event.orderId, OrderEventType.EMAIL_FAILED, message);
+      }
       return;
     }
 
@@ -237,7 +271,19 @@ const stopOutboxWorker = () => {
   }
 };
 
+/** One alert digest email per evaluator run. The pseudo order id keeps the unique key happy. */
+const enqueueAlertEmail = async (payload: IAlertPayload) => {
+  await prisma.outboxEvent.create({
+    data: {
+      type: ALERT,
+      orderId: `alert-${Date.now()}`,
+      payload: payload as unknown as Prisma.InputJsonValue,
+    },
+  });
+};
+
 export const OutboxService = {
+  enqueueAlertEmail,
   enqueueOrderConfirmation,
   processOutbox,
   triggerOutboxSoon,

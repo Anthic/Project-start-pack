@@ -1,5 +1,6 @@
 import { MediaType } from "@prisma/client";
 import { z } from "zod";
+import { MAX_PRICE, hasValidCents } from "../../../utils/money";
 import {
   CATALOG_DEFAULT_PAGE_SIZE,
   CATALOG_MAX_PAGE_SIZE,
@@ -35,9 +36,16 @@ const lengthSchema = z.preprocess(
     .optional()
 );
 
+// US dollars with at most two decimals, so no cent is lost when the amount is charged.
+const moneySchema = z.coerce
+  .number()
+  .nonnegative()
+  .max(MAX_PRICE, "Price is too large")
+  .refine(hasValidCents, "Price can have at most 2 decimals (for example 19.99)");
+
 const salePriceSchema = z.preprocess(
   emptyToNull,
-  z.coerce.number().nonnegative().nullable().optional()
+  moneySchema.nullable().optional()
 );
 
 const createCatalogItemValidationSchema = z.object({
@@ -53,7 +61,7 @@ const createCatalogItemValidationSchema = z.object({
     mediaType: z.nativeEnum(MediaType).optional().default(MediaType.VIDEO),
     subtitle: z.string().optional(),
     description: z.string().optional(),
-    price: z.coerce.number().nonnegative().optional(),
+    price: moneySchema.optional(),
     isOnSale: booleanFromForm.optional(),
     salePrice: salePriceSchema,
     length: lengthSchema,
@@ -72,7 +80,7 @@ const updateCatalogItemValidationSchema = z.object({
     mediaType: z.nativeEnum(MediaType).optional(),
     subtitle: z.string().optional(),
     description: z.string().optional(),
-    price: z.coerce.number().nonnegative().optional(),
+    price: moneySchema.optional(),
     isOnSale: booleanFromForm.optional(),
     salePrice: salePriceSchema,
     length: lengthSchema,

@@ -1,11 +1,16 @@
-import { OrderStatus, OutboxStatus, Prisma } from "@prisma/client";
+import { OrderEventType, OrderStatus, OutboxStatus, Prisma } from "@prisma/client";
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 import logger from "../../../utils/logger";
+import { roundMoney } from "../../../utils/money";
+import { recordOrderEvent } from "./order.events";
+import { forget, memo } from "../../../utils/ttlCache";
 
 export interface IAdminOrderFilter {
   status?: OrderStatus;
+  /** "pending" = paid orders still waiting for their links, oldest first. */
+  fulfillment?: "pending";
   searchTerm?: string;
 }
 
@@ -21,6 +26,8 @@ const ADMIN_ORDER_SELECT = {
   currency: true,
   provider: true,
   paidAt: true,
+  fulfilledAt: true,
+  fulfillmentNote: true,
   createdAt: true,
   updatedAt: true,
   items: {
@@ -42,7 +49,9 @@ const getOrders = async (
 ) => {
   const conditions: Prisma.OrderWhereInput[] = [];
 
-  if (filter.status) {
+  if (filter.fulfillment === "pending") {
+    conditions.push({ status: OrderStatus.PAID });
+  } else if (filter.status) {
     conditions.push({ status: filter.status });
   }
 
@@ -67,7 +76,10 @@ const getOrders = async (
     prisma.order.findMany({
       where,
       select: ADMIN_ORDER_SELECT,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      orderBy:
+        filter.fulfillment === "pending"
+          ? [{ paidAt: "asc" }, { id: "asc" }]
+          : [{ createdAt: "desc" }, { id: "desc" }],
       skip: (page - 1) * limit,
       take: limit,
     }),
@@ -101,15 +113,29 @@ const changeDeliveryState = async (
   adminUserId: string,
   from: OrderStatus,
   to: OrderStatus,
-  auditAction: string
+  auditAction: string,
+  note?: string
 ) => {
+  const sending = to === OrderStatus.FULFILLED;
   const changed = await prisma.$transaction(async (tx) => {
     const updated = await tx.order.updateMany({
       where: { id: orderId, status: from },
-      data: { status: to },
+      data: {
+        status: to,
+        fulfilledAt: sending ? new Date() : null,
+        fulfilledById: sending ? adminUserId : null,
+        fulfillmentNote: sending ? note ?? null : null,
+      },
     });
 
     if (updated.count === 1) {
+      await recordOrderEvent(
+        tx,
+        orderId,
+        sending ? OrderEventType.LINKS_SENT : OrderEventType.LINKS_UNSENT,
+        adminUserId,
+        note ? { note } : undefined
+      );
       await tx.auditLog.create({
         data: {
           userId: adminUserId,
@@ -132,20 +158,117 @@ const changeDeliveryState = async (
   }
 
   if (changed) {
+    forget("overview:");
     logger.info(`Order ${orderId} ${from} -> ${to} by admin ${adminUserId}`);
   }
 
   return order;
 };
 
-const markLinksSent = (orderId: string, adminUserId: string) =>
+const markLinksSent = (orderId: string, adminUserId: string, note?: string) =>
   changeDeliveryState(
     orderId,
     adminUserId,
     OrderStatus.PAID,
     OrderStatus.FULFILLED,
-    "ORDER_LINKS_SENT"
+    "ORDER_LINKS_SENT",
+    note
   );
+
+/**
+ * Marks up to 50 paid orders as links sent in one transaction. Orders that are not
+ * PAID any more are skipped, so repeating the request is harmless.
+ */
+const markLinksSentBulk = async (orderIds: string[], adminUserId: string) => {
+  const ids = [...new Set(orderIds)];
+  const updatedIds = await prisma.$transaction(async (tx) => {
+    const waiting = await tx.order.findMany({
+      where: { id: { in: ids }, status: OrderStatus.PAID },
+      select: { id: true },
+    });
+    const waitingIds = waiting.map((o) => o.id);
+    if (waitingIds.length === 0) return [] as string[];
+
+    const updated = await tx.order.updateMany({
+      where: { id: { in: waitingIds }, status: OrderStatus.PAID },
+      data: {
+        status: OrderStatus.FULFILLED,
+        fulfilledAt: new Date(),
+        fulfilledById: adminUserId,
+      },
+    });
+    if (updated.count > 0) {
+      await tx.orderEvent.createMany({
+        data: waitingIds.map((orderId) => ({
+          orderId,
+          type: OrderEventType.LINKS_SENT,
+          actorId: adminUserId,
+          meta: { bulk: true },
+        })),
+      });
+      await tx.auditLog.create({
+        data: { userId: adminUserId, action: "ORDER_LINKS_SENT_BULK", details: `orders=${waitingIds.length}` },
+      });
+    }
+    return waitingIds;
+  });
+
+  forget("overview:");
+  logger.info(`Bulk links sent: ${updatedIds.length} of ${ids.length} orders by admin ${adminUserId}`);
+  return { updated: updatedIds.length, skipped: ids.length - updatedIds.length };
+};
+
+/** Records that an order was refunded by hand in Stripe or PayPal. No money moves here. */
+const markRefunded = async (orderId: string, adminUserId: string, note?: string) => {
+  const changed = await prisma.$transaction(async (tx) => {
+    const updated = await tx.order.updateMany({
+      where: { id: orderId, status: { in: [OrderStatus.PAID, OrderStatus.FULFILLED] } },
+      data: { status: OrderStatus.REFUNDED },
+    });
+    if (updated.count === 1) {
+      await recordOrderEvent(tx, orderId, OrderEventType.REFUNDED, adminUserId, note ? { note } : undefined);
+      await tx.auditLog.create({ data: { userId: adminUserId, action: "ORDER_MARKED_REFUNDED", details: `order=${orderId}` } });
+    }
+    return updated.count === 1;
+  });
+
+  forget("overview:");
+  const order = await getOrderById(orderId);
+  if (!changed && order.status !== OrderStatus.REFUNDED) {
+    throw new ApiError(httpStatus.CONFLICT, `This order is ${order.status} and cannot be marked as refunded`);
+  }
+  return order;
+};
+
+/** A private note on the order's timeline. */
+const addOrderNote = async (orderId: string, adminUserId: string, note: string) => {
+  const exists = await prisma.order.findUnique({ where: { id: orderId }, select: { id: true } });
+  if (!exists) throw new ApiError(httpStatus.NOT_FOUND, "Order not found");
+  await recordOrderEvent(prisma, orderId, OrderEventType.NOTE_ADDED, adminUserId, { note });
+  return getOrderEvents(orderId);
+};
+
+/** The order's timeline, newest first, with the email of the admin who acted. */
+const getOrderEvents = async (orderId: string) => {
+  const events = await prisma.orderEvent.findMany({
+    where: { orderId },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: 200,
+  });
+  const actorIds = [...new Set(events.map((e) => e.actorId).filter((id): id is string => !!id))];
+  const actors = actorIds.length
+    ? await prisma.user.findMany({ where: { id: { in: actorIds } }, select: { id: true, email: true } })
+    : [];
+  const emailOf = new Map(actors.map((a) => [a.id, a.email]));
+  return events.map((e) => ({
+    id: e.id,
+    orderId: e.orderId,
+    type: e.type,
+    actor: e.actorId ? emailOf.get(e.actorId) ?? "admin" : "system",
+    meta: e.meta,
+    createdAt: e.createdAt,
+  }));
+};
 
 /** Undo for a mis-click. */
 const markLinksNotSent = (orderId: string, adminUserId: string) =>
@@ -162,14 +285,18 @@ const PAID_STATES: OrderStatus[] = [OrderStatus.PAID, OrderStatus.FULFILLED];
 const OVERVIEW_ROW_LIMIT = 20000;
 
 const dayKey = (d: Date) => d.toISOString().slice(0, 10);
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = roundMoney;
 
 /**
  * Numbers for the admin overview page. "Sales" means orders that are PAID or FULFILLED,
  * counted on the day they were paid. Days are UTC days, and every day in the range is
  * present in the series (zero when nothing sold) so the chart has no gaps.
  */
-const getOverview = async (days: number) => {
+const OVERVIEW_CACHE_MS = 30_000;
+
+const getOverview = (days: number) => memo(`overview:${days}`, OVERVIEW_CACHE_MS, () => buildOverview(days));
+
+const buildOverview = async (days: number) => {
   const end = new Date();
   const start = new Date(
     Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate() - (days - 1))
@@ -228,7 +355,7 @@ const getOverview = async (days: number) => {
     if (!o.paidAt) continue;
     const at = index.get(dayKey(o.paidAt));
     if (at === undefined) continue;
-    series[at].revenue += o.totalAmount;
+    series[at].revenue = roundMoney(series[at].revenue + o.totalAmount);
     series[at].orders += 1;
   }
   series.forEach((p) => (p.revenue = round2(p.revenue)));
@@ -249,19 +376,19 @@ const getOverview = async (days: number) => {
   const byItem = new Map<string, { itemNumber: string | null; title: string; quantity: number; revenue: number }>();
   const byCategory = new Map<string, { category: string; quantity: number; revenue: number }>();
   for (const l of lines) {
-    const amount = l.unitPrice * l.quantity;
+    const amount = roundMoney(l.unitPrice * l.quantity);
     const fallback = l.catalogItem ? null : currentByTitle.get(l.itemTitle);
     const itemNumber = l.catalogItem?.itemNumber ?? fallback?.itemNumber ?? l.itemNumber ?? null;
     const itemKey = `${itemNumber ?? ""}|${l.itemTitle}`;
     const item = byItem.get(itemKey) ?? { itemNumber, title: l.itemTitle, quantity: 0, revenue: 0 };
     item.quantity += l.quantity;
-    item.revenue += amount;
+    item.revenue = roundMoney(item.revenue + amount);
     byItem.set(itemKey, item);
 
     const name = l.catalogItem?.category?.name ?? fallback?.category ?? "Other";
     const cat = byCategory.get(name) ?? { category: name, quantity: 0, revenue: 0 };
     cat.quantity += l.quantity;
-    cat.revenue += amount;
+    cat.revenue = roundMoney(cat.revenue + amount);
     byCategory.set(name, cat);
   }
 
@@ -476,5 +603,9 @@ export const OrderAdminService = {
   getOrders,
   getOrderById,
   markLinksSent,
+  markLinksSentBulk,
   markLinksNotSent,
+  markRefunded,
+  addOrderNote,
+  getOrderEvents,
 };

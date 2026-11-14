@@ -6,6 +6,11 @@ import config from "../../config";
 import ApiError from "../../errors/ApiErrors";
 import prisma from "../../shared/prisma";
 import { jwtHelpers } from "../../utils/jwtHelpers";
+import { forget, memo } from "../../utils/ttlCache";
+
+// Looking the user up on every request costs a database round trip. A role or status
+// change takes effect after at most this long.
+const USER_CACHE_MS = process.env.NODE_ENV === "test" ? 0 : 30_000;
 
 //  auth(UserRole.SUPER_ADMIN, UserRole.ADMIN)
 
@@ -32,19 +37,22 @@ const auth = (...roles: string[]) => {
         config.jwt.jwt_secret as Secret
       );
 
-      const user = await prisma.user.findUnique({
-        where: {
-          email: verifiedUser.email,
-        },
-        select : {
-          id : true,
-          email : true,
-          role : true, 
-          status : true
-        }
-      });
+      const user = await memo(`auth:${verifiedUser.email}`, USER_CACHE_MS, () =>
+        prisma.user.findUnique({
+          where: {
+            email: verifiedUser.email,
+          },
+          select: {
+            id: true,
+            email: true,
+            role: true,
+            status: true,
+          },
+        })
+      );
 
       if (!user) {
+        forget(`auth:${verifiedUser.email}`);
         throw new ApiError(httpStatus.NOT_FOUND, "This user is not found !");
       }
 

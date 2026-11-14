@@ -1316,7 +1316,60 @@ async function main() {
   }
   console.log(`   ✔ ${eventCount} Events Seeded!\n`);
 
-  console.log("🎉 Database Seeding Complete!\n");
+    // Blog posts (create-only: after the first seed the client manages them from the admin panel).
+  console.log("\n📰 Seeding blog posts...");
+  const blogSeed = [
+    {
+      slug: "audio-blog-march-2026",
+      title: "Audio blog March 2026",
+      subtitle: null,
+      description:
+        "Galexis delivers an in-depth look at 2026's energies and opportunities for consciousness expansion that can lift you above the chaos of destructive change.\n\nThis year, your relationship to time can shift from limiting 3D to 4D freedom. The key is your Self, your authentic divine Self. Manifest with more ease than before, and leverage yourself into a more empowered, free, and love-filled life.",
+      mediaType: "AUDIO" as const,
+      coverUrl: "/images/b-1.png",
+      duration: "24:18",
+      publishedAt: new Date("2026-03-01T12:00:00.000Z"),
+    },
+    {
+      slug: "the-good-news",
+      title: "The Good News",
+      subtitle: null,
+      description:
+        "A great reality shift has occurred in the past few weeks that is aligning us to a more beautiful future.\n\nGalexis explains the great shift and discusses how to recognize and respond to the new vibratory frequency you have come to, what the upgrades and downloads have done, and what's ahead.",
+      mediaType: "AUDIO" as const,
+      coverUrl: "/images/b-2.png",
+      duration: "31:45",
+      publishedAt: new Date("2026-02-01T12:00:00.000Z"),
+    },
+    {
+      slug: "audio-blog-april-2025",
+      title: "Audio Blog April 2025",
+      subtitle: null,
+      description:
+        "Galexis details how to take advantage of the amplification power of the Portal now open that can ensure you are vibrationally aligned to and moving towards your beautiful Dream Future.\n\nIt’s a great opportunity to initiate a momentum towards your healthy and happy future that can unfold throughout this pivotal year and for years to come.",
+      mediaType: "AUDIO" as const,
+      coverUrl: "/images/b-3.png",
+      duration: "28:30",
+      publishedAt: new Date("2025-04-01T12:00:00.000Z"),
+    },
+    {
+      slug: "video-blog-march-2023",
+      title: "Video Blog March 2023",
+      subtitle: "Receiving Love",
+      description:
+        "Open up your channels to receiving from the Divine. Galexis takes you through a visualization on how to amplify love, healing, and magic in your life.",
+      mediaType: "VIDEO" as const,
+      coverUrl: "/images/aboutVideo.png",
+      duration: "18:42",
+      publishedAt: new Date("2023-03-01T12:00:00.000Z"),
+    },
+  ];
+  for (const post of blogSeed) {
+    await prisma.blogPost.upsert({ where: { slug: post.slug }, update: {}, create: post });
+  }
+  console.log(`   ✔ ${blogSeed.length} blog posts`);
+
+console.log("🎉 Database Seeding Complete!\n");
 }
 
 main()

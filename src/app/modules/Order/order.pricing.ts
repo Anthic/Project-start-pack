@@ -3,6 +3,7 @@ import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 import logger from "../../../utils/logger";
+import { toCents } from "../../../utils/money";
 import { getEffectivePrice } from "../CatalogItem/catalogItem.utils";
 import { ICheckoutItemInput } from "./order.interface";
 
@@ -88,7 +89,7 @@ export const priceCart = async (
       );
     }
 
-    const unitCents = Math.round(unitPrice * 100);
+    const unitCents = toCents(unitPrice);
     totalCents += unitCents * quantity;
     lines.push({ catalogItem, quantity, unitPrice, unitCents });
   }

@@ -48,11 +48,20 @@ router.post(
 // Declared before "/:id/status" so "admin" is never read as an order id.
 router.get("/admin/customers", auth(UserRole.ADMIN), OrderAdminController.getCustomers);
 router.get("/admin/customers/export", auth(UserRole.ADMIN), OrderAdminController.exportCustomers);
+router.get("/admin/customers/:key", auth(UserRole.ADMIN), OrderAdminController.getCustomerDetail);
+router.get("/admin/customers/:key/events", auth(UserRole.ADMIN), OrderAdminController.getCustomerEvents);
+router.put("/admin/customers/:key/note", auth(UserRole.ADMIN), OrderAdminController.setCustomerNote);
+router.get("/admin/reports/sales", auth(UserRole.ADMIN), OrderAdminController.getSalesReport);
+router.get("/admin/reports/sales.csv", auth(UserRole.ADMIN), OrderAdminController.exportSalesReport);
 router.get("/admin/emails", auth(UserRole.ADMIN), OrderAdminController.getEmails);
 router.post("/admin/emails/:id/retry", auth(UserRole.ADMIN), OrderAdminController.retryEmail);
 router.get("/admin/overview", auth(UserRole.ADMIN), OrderAdminController.getOverview);
 router.get("/admin", auth(UserRole.ADMIN), OrderAdminController.getOrders);
+router.post("/admin/fulfill-bulk", auth(UserRole.ADMIN), OrderAdminController.markLinksSentBulk);
 router.get("/admin/:id", auth(UserRole.ADMIN), OrderAdminController.getOrderById);
+router.get("/admin/:id/events", auth(UserRole.ADMIN), OrderAdminController.getOrderEvents);
+router.post("/admin/:id/notes", auth(UserRole.ADMIN), OrderAdminController.addOrderNote);
+router.patch("/admin/:id/refunded", auth(UserRole.ADMIN), OrderAdminController.markRefunded);
 router.patch(
   "/admin/:id/links-sent",
   auth(UserRole.ADMIN),
