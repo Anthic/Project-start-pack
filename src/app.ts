@@ -30,7 +30,12 @@ initSentry();
 
 const allowedOrigins = process.env.ALLOWED_ORIGINS
   ? process.env.ALLOWED_ORIGINS.split(",")
-  : ["http://localhost:3000", "http://localhost:3001"];
+  : [
+      "http://localhost:3000",
+      "http://localhost:3001",
+      "https://thecrystaltrader.com",
+      "https://www.thecrystaltrader.com",
+    ];
 
 export const corsOptions = {
   origin: (
