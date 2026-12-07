@@ -5,6 +5,8 @@ import request from "supertest";
 vi.mock("../src/app/middlewares/rateLimiter", () => ({
   loginLimiter: (_req: any, _res: any, next: any) => next(),
   otpLimiter: (_req: any, _res: any, next: any) => next(),
+  registerLimiter: (_req: any, _res: any, next: any) => next(),
+  freeGiftLimiter: (_req: any, _res: any, next: any) => next(),
   apiLimiter: (_req: any, _res: any, next: any) => next(),
   checkoutRateLimiter: (_req: any, _res: any, next: any) => next(),
   orderStatusRateLimiter: (_req: any, _res: any, next: any) => next(),
@@ -301,41 +303,32 @@ describe("Auth Routes Integration Tests", () => {
   });
 
   // ── 8. POST /api/v1/auth/logout ─────────────────────────────────────────────
+  // Logout is identified by the refresh cookie, not the access token, so it still works after
+  // the 15-minute access token has expired (otherwise the cookie would sign the person back in).
   describe("POST /api/v1/auth/logout", () => {
-    it("should return 401 if unauthenticated", async () => {
-      const response = await request(app).post("/api/v1/auth/logout");
-
-      expect(response.status).toBe(401);
-    });
-
-    it("should return 200, clear token cookie, and invoke logOutUser when authenticated", async () => {
-      vi.mocked(jwtHelpers.verifyToken).mockReturnValue({
-        id: "user-123",
-        email: "user@example.com",
-        role: "USER",
-      });
-
-      vi.mocked(prisma.user.findUnique).mockResolvedValue({
-        id: "user-123",
-        email: "user@example.com",
-        role: "USER",
-        status: "ACTIVE",
-      } as any);
-
+    it("should return 200 and clear the cookie even without an access token", async () => {
       vi.mocked(AuthServices.logOutUser).mockResolvedValue(undefined);
 
       const response = await request(app)
         .post("/api/v1/auth/logout")
-        .set("Authorization", "Bearer valid-jwt-token")
         .set("Cookie", ["token=mock-refresh-token"]);
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
       expect(AuthServices.logOutUser).toHaveBeenCalledWith(
-        "user-123",
         "mock-refresh-token",
         expect.any(Object)
       );
+      expect(String(response.headers["set-cookie"])).toContain("token=;");
+    });
+
+    it("should still succeed when there is no cookie at all", async () => {
+      vi.mocked(AuthServices.logOutUser).mockResolvedValue(undefined);
+
+      const response = await request(app).post("/api/v1/auth/logout");
+
+      expect(response.status).toBe(200);
+      expect(AuthServices.logOutUser).toHaveBeenCalledWith(undefined, expect.any(Object));
     });
   });
 });

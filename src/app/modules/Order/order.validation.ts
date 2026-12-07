@@ -1,6 +1,15 @@
 import { OrderStatus } from "@prisma/client";
 import { z } from "zod";
 
+// Optional text from the form: an empty box means "not given".
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((v) => v || undefined);
+
 const createCheckoutSessionZodSchema = z.object({
   body: z.object({
     customerEmail: z
@@ -9,6 +18,23 @@ const createCheckoutSessionZodSchema = z.object({
       .toLowerCase()
       .email({ message: "Invalid email address" }),
     customerName: z.string().trim().max(100).optional(),
+    firstName: z
+      .string({ required_error: "First name is required" })
+      .trim()
+      .min(1, { message: "First name is required" })
+      .max(60),
+    lastName: z
+      .string({ required_error: "Last name is required" })
+      .trim()
+      .min(1, { message: "Last name is required" })
+      .max(60),
+    phone: optionalText(40),
+    country: optionalText(80),
+    city: optionalText(80),
+    state: optionalText(80),
+    postalCode: optionalText(20),
+    comment: optionalText(1000),
+    mailingListOptIn: z.boolean().optional().default(false),
     items: z
       .array(
         z.object({

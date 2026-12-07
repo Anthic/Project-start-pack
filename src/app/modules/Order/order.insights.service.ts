@@ -49,12 +49,24 @@ const getCustomerDetail = async (key: string, page: number, limit: number) => {
     prisma.order.findFirst({ where: { ...where, customerName: { not: null } }, orderBy: { createdAt: "desc" }, select: { customerName: true } }),
   ]);
 
-  if (total === 0) throw new ApiError(httpStatus.NOT_FOUND, "Customer not found");
+  // Someone who made an account but has not ordered yet is still a customer.
+  const account = await prisma.user.findFirst({
+    where: { email, role: "USER" },
+    select: { firstName: true, lastName: true, phoneNumber: true, createdAt: true, mailingListOptIn: true },
+  });
+  if (total === 0 && !account) throw new ApiError(httpStatus.NOT_FOUND, "Customer not found");
+
+  const accountName = account ? `${account.firstName} ${account.lastName ?? ""}`.trim() : null;
+  const subscribed = await prisma.mailingListSubscriber.findUnique({ where: { email }, select: { id: true } });
 
   const paidOrders = spent._count._all;
   return {
     email,
-    name: latestName?.customerName ?? null,
+    name: accountName ?? latestName?.customerName ?? null,
+    hasAccount: !!account,
+    joinedAt: account?.createdAt ?? null,
+    phone: account?.phoneNumber ?? null,
+    mailingList: !!subscribed || !!account?.mailingListOptIn,
     paidOrders,
     totalSpent: roundMoney(spent._sum.totalAmount ?? 0),
     firstOrderAt: firstOrder?.createdAt ?? null,
@@ -79,7 +91,9 @@ const getCustomerEvents = async (key: string) => {
 
 const setCustomerNote = async (key: string, note: string, adminUserId: string) => {
   const email = decodeCustomerKey(key);
-  const exists = await prisma.order.findFirst({ where: { customerEmail: email }, select: { id: true } });
+  const exists =
+    (await prisma.order.findFirst({ where: { customerEmail: email }, select: { id: true } })) ??
+    (await prisma.user.findFirst({ where: { email, role: "USER" }, select: { id: true } }));
   if (!exists) throw new ApiError(httpStatus.NOT_FOUND, "Customer not found");
   const text = note.trim();
   if (!text) {

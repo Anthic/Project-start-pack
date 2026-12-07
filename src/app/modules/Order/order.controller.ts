@@ -95,7 +95,21 @@ const getStatus = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// The signed-in customer's own orders. Matched on the account id only, never on the email, so
+// someone who registers with another person's address cannot read that person's guest orders.
+const getMyOrders = catchAsync(async (req: Request, res: Response) => {
+  const data = await OrderService.getMyOrders(getUserId(req) as string);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Orders retrieved successfully",
+    data,
+  });
+});
+
 export const OrderController = {
+  getMyOrders,
   createStripeCheckout,
   stripeWebhook,
   createPayPalOrder,

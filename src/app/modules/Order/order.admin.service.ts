@@ -1,4 +1,4 @@
-import { OrderEventType, OrderStatus, OutboxStatus, Prisma } from "@prisma/client";
+import { OrderEventType, OrderStatus, OutboxStatus, Prisma, UserRole, UserStatus } from "@prisma/client";
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
@@ -494,63 +494,141 @@ const retryEmail = async (id: string) => {
   return { id };
 };
 
-const getCustomers = async (
-  filter: IAdminCustomerFilter,
-  pagination: { page: number; limit: number }
-) => {
-  const where: Prisma.OrderWhereInput = {
+const CUSTOMER_ROW_LIMIT = 50000;
+
+interface ICustomerRow {
+  email: string;
+  name: string | null;
+  phone: string | null;
+  orders: number;
+  totalSpent: number;
+  lastOrderAt: Date | null;
+  /** True when the person has a login (a USER account), whether or not they have ordered. */
+  hasAccount: boolean;
+  /** When the account was created, null for guests. */
+  joinedAt: Date | null;
+  mailingList: boolean;
+}
+
+/**
+ * Every customer, one row per email: people who paid for an order (guests or not) plus people who
+ * created an account but have not bought yet. Built in memory, which is fine at this shop's size
+ * (a few thousand people); revisit with a SQL view if the list passes ~50k.
+ */
+const loadCustomerRows = async (searchTerm?: string): Promise<ICustomerRow[]> => {
+  const term = searchTerm?.trim();
+  const orderWhere: Prisma.OrderWhereInput = {
     status: { in: PAID_STATES },
-    ...(filter.searchTerm
+    ...(term
       ? {
           OR: [
-            { customerEmail: { contains: filter.searchTerm, mode: "insensitive" } },
-            { customerName: { contains: filter.searchTerm, mode: "insensitive" } },
+            { customerEmail: { contains: term, mode: "insensitive" } },
+            { customerName: { contains: term, mode: "insensitive" } },
           ],
         }
       : {}),
   };
-  const { page, limit } = pagination;
+  const userWhere: Prisma.UserWhereInput = {
+    role: UserRole.USER,
+    status: { not: UserStatus.DELETED },
+    ...(term
+      ? {
+          OR: [
+            { email: { contains: term, mode: "insensitive" } },
+            { firstName: { contains: term, mode: "insensitive" } },
+            { lastName: { contains: term, mode: "insensitive" } },
+          ],
+        }
+      : {}),
+  };
 
-  const [groups, everyone] = await Promise.all([
+  const [groups, users, details, subscribers] = await Promise.all([
     prisma.order.groupBy({
       by: ["customerEmail"],
-      where,
+      where: orderWhere,
       _count: { _all: true },
       _sum: { totalAmount: true },
       _max: { createdAt: true },
-      orderBy: [{ _max: { createdAt: "desc" } }, { customerEmail: "asc" }],
-      skip: (page - 1) * limit,
-      take: limit,
+      orderBy: { customerEmail: "asc" },
+      take: CUSTOMER_ROW_LIMIT,
     }),
-    prisma.order.groupBy({ by: ["customerEmail"], where }),
+    prisma.user.findMany({
+      where: userWhere,
+      select: { email: true, firstName: true, lastName: true, phoneNumber: true, createdAt: true, mailingListOptIn: true },
+      take: CUSTOMER_ROW_LIMIT,
+    }),
+    prisma.order.findMany({
+      where: { ...orderWhere, OR: [{ customerName: { not: null } }, { phone: { not: null } }] },
+      orderBy: { createdAt: "desc" },
+      select: { customerEmail: true, customerName: true, phone: true },
+      take: CUSTOMER_ROW_LIMIT,
+    }),
+    prisma.mailingListSubscriber.findMany({ select: { email: true }, take: CUSTOMER_ROW_LIMIT }),
   ]);
 
-  const emails = groups.map((g) => g.customerEmail);
-  const named = emails.length
-    ? await prisma.order.findMany({
-        where: { customerEmail: { in: emails }, customerName: { not: null } },
-        orderBy: { createdAt: "desc" },
-        select: { customerEmail: true, customerName: true },
-      })
-    : [];
   const nameOf = new Map<string, string>();
-  for (const n of named) {
-    if (n.customerName && !nameOf.has(n.customerEmail)) nameOf.set(n.customerEmail, n.customerName);
+  const phoneOf = new Map<string, string>();
+  for (const d of details) {
+    if (d.customerName && !nameOf.has(d.customerEmail)) nameOf.set(d.customerEmail, d.customerName);
+    if (d.phone && !phoneOf.has(d.customerEmail)) phoneOf.set(d.customerEmail, d.phone);
   }
+  const subscribed = new Set(subscribers.map((x) => x.email.toLowerCase()));
 
-  return {
-    meta: { page, limit, total: everyone.length },
-    data: groups.map((g) => ({
-      email: g.customerEmail,
+  const rows = new Map<string, ICustomerRow>();
+  for (const g of groups) {
+    const email = g.customerEmail.toLowerCase();
+    rows.set(email, {
+      email,
       name: nameOf.get(g.customerEmail) ?? null,
+      phone: phoneOf.get(g.customerEmail) ?? null,
       orders: g._count._all,
       totalSpent: round2(g._sum.totalAmount ?? 0),
-      lastOrderAt: g._max.createdAt,
-    })),
-  };
+      lastOrderAt: g._max.createdAt ?? null,
+      hasAccount: false,
+      joinedAt: null,
+      mailingList: subscribed.has(email),
+    });
+  }
+  for (const u of users) {
+    const email = u.email.toLowerCase();
+    const accountName = `${u.firstName} ${u.lastName ?? ""}`.trim() || null;
+    const row = rows.get(email);
+    if (row) {
+      row.hasAccount = true;
+      row.joinedAt = u.createdAt;
+      row.name = accountName ?? row.name;
+      row.phone = u.phoneNumber ?? row.phone;
+      row.mailingList = row.mailingList || u.mailingListOptIn;
+    } else {
+      rows.set(email, {
+        email,
+        name: accountName,
+        phone: u.phoneNumber,
+        orders: 0,
+        totalSpent: 0,
+        lastOrderAt: null,
+        hasAccount: true,
+        joinedAt: u.createdAt,
+        mailingList: subscribed.has(email) || u.mailingListOptIn,
+      });
+    }
+  }
+
+  const activity = (r: ICustomerRow) => (r.lastOrderAt ?? r.joinedAt)?.getTime() ?? 0;
+  return [...rows.values()].sort((x, y) => activity(y) - activity(x) || x.email.localeCompare(y.email));
 };
 
-const CSV_ROW_LIMIT = 50000;
+const getCustomers = async (
+  filter: IAdminCustomerFilter,
+  pagination: { page: number; limit: number }
+) => {
+  const { page, limit } = pagination;
+  const all = await loadCustomerRows(filter.searchTerm);
+  return {
+    meta: { page, limit, total: all.length },
+    data: all.slice((page - 1) * limit, page * limit),
+  };
+};
 
 const csvCell = (value: string) => {
   // A cell that starts with = + - or @ can run as a formula when opened in a spreadsheet.
@@ -558,37 +636,25 @@ const csvCell = (value: string) => {
   return `"${safe.replace(/"/g, '""')}"`;
 };
 
-/** Every buyer as CSV, for the client's mailing tool. */
+/** Every customer as CSV, for the client's mailing tool. */
 const exportCustomersCsv = async () => {
-  const groups = await prisma.order.groupBy({
-    by: ["customerEmail"],
-    where: { status: { in: PAID_STATES } },
-    _count: { _all: true },
-    _sum: { totalAmount: true },
-    _max: { createdAt: true },
-    orderBy: [{ _max: { createdAt: "desc" } }, { customerEmail: "asc" }],
-    take: CSV_ROW_LIMIT,
-  });
-  const names = await prisma.order.findMany({
-    where: { status: { in: PAID_STATES }, customerName: { not: null } },
-    orderBy: { createdAt: "desc" },
-    select: { customerEmail: true, customerName: true },
-    take: CSV_ROW_LIMIT,
-  });
-  const nameOf = new Map<string, string>();
-  for (const n of names) {
-    if (n.customerName && !nameOf.has(n.customerEmail)) nameOf.set(n.customerEmail, n.customerName);
-  }
-
-  const lines = [["Email", "Name", "Orders", "Total spent (USD)", "Last order"].map(csvCell).join(",")];
-  for (const g of groups) {
+  const all = await loadCustomerRows();
+  const lines = [
+    ["Email", "Name", "Phone", "Has account", "Mailing list", "Orders", "Total spent (USD)", "Last order"]
+      .map(csvCell)
+      .join(","),
+  ];
+  for (const c of all) {
     lines.push(
       [
-        csvCell(g.customerEmail),
-        csvCell(nameOf.get(g.customerEmail) ?? ""),
-        String(g._count._all),
-        String(round2(g._sum.totalAmount ?? 0)),
-        csvCell(g._max.createdAt ? g._max.createdAt.toISOString() : ""),
+        csvCell(c.email),
+        csvCell(c.name ?? ""),
+        csvCell(c.phone ?? ""),
+        c.hasAccount ? "Yes" : "No",
+        c.mailingList ? "Yes" : "No",
+        String(c.orders),
+        String(c.totalSpent),
+        csvCell(c.lastOrderAt ? c.lastOrderAt.toISOString() : ""),
       ].join(",")
     );
   }

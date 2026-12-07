@@ -30,7 +30,26 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
     message: result.message,
     data: {
       accessToken: result.data?.accessToken,
+      user: (result.data as { user?: unknown })?.user,
     },
+  });
+});
+
+const registerCustomer = catchAsync(async (req: Request, res: Response) => {
+  const result = await AuthServices.registerCustomer(req.body, getClientMeta(req));
+
+  res.cookie("token", result.refreshToken, {
+    secure: config.env === "production",
+    httpOnly: true,
+    sameSite: config.env === "production" ? "strict" : "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Account created successfully",
+    data: { accessToken: result.accessToken },
   });
 });
 
@@ -102,6 +121,17 @@ const getMyProfile = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const updateMyProfile = catchAsync(async (req: Request, res: Response) => {
+  const result = await AuthServices.updateMyProfile(req.user?.id, req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Profile updated successfully",
+    data: result,
+  });
+});
+
 const forgetPassword = catchAsync(async (req: Request, res: Response) => {
   const { email } = req.body;
   const meta = getClientMeta(req);
@@ -144,12 +174,11 @@ const changePassword = catchAsync(async (req: Request, res: Response) => {
 });
 
 const logOutUser = catchAsync(async (req: Request, res: Response) => {
-  const userId = req.user?.id;
   const refreshToken =
     req.cookies?.token || (req.headers["x-refresh-token"] as string);
   const meta = getClientMeta(req);
 
-  await AuthServices.logOutUser(userId, refreshToken, meta);
+  await AuthServices.logOutUser(refreshToken, meta);
 
   res.clearCookie("token", {
     secure: config.env === "production",
@@ -167,9 +196,11 @@ const logOutUser = catchAsync(async (req: Request, res: Response) => {
 
 export const AuthController = {
   loginUser,
+  registerCustomer,
   verifyUserByOTP,
   refreshToken,
   getMyProfile,
+  updateMyProfile,
   forgetPassword,
   resetPassword,
   changePassword,

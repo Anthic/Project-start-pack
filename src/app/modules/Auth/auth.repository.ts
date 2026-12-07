@@ -2,9 +2,12 @@ import prisma from "../../../shared/prisma";
 
 // ── USER QUERIES ──────────────────────────────────────────────
 
+// Email addresses are not case sensitive. A login typed as "Admin@Shop.com" must find the account
+// stored as "admin@shop.com" (and the other way round), otherwise the same person could own two
+// accounts or be locked out of the one they have.
 const findUserByEmail = (email: string) => {
-  return prisma.user.findUnique({
-    where: { email },
+  return prisma.user.findFirst({
+    where: { email: { equals: email.trim(), mode: "insensitive" } },
   });
 };
 
@@ -29,10 +32,61 @@ const findUserProfileByEmail = (email: string) => {
       phoneNumber: true,
       dateOfBirth: true,
       address: true,
+      country: true,
+      city: true,
+      state: true,
+      postalCode: true,
+      mailingListOptIn: true,
       createdAt: true,
       updatedAt: true,
       status: true,
     },
+  });
+};
+
+const updateProfile = (
+  userId: string,
+  data: {
+    firstName?: string;
+    lastName?: string;
+    phoneNumber?: string | null;
+    country?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
+    mailingListOptIn?: boolean;
+  }
+) => {
+  return prisma.user.update({ where: { id: userId }, data });
+};
+
+const subscribeToMailingList = (email: string, firstName: string, lastName: string | null) => {
+  return prisma.mailingListSubscriber.upsert({
+    where: { email: email.toLowerCase() },
+    update: { firstName, lastName },
+    create: { email: email.toLowerCase(), firstName, lastName, source: "account" },
+  });
+};
+
+const unsubscribeFromMailingList = (email: string) => {
+  return prisma.mailingListSubscriber.deleteMany({ where: { email: email.toLowerCase() } });
+};
+
+const createCustomer = (data: {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  phoneNumber?: string;
+  country?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  mailingListOptIn?: boolean;
+}) => {
+  return prisma.user.create({
+    // Role is fixed here, never taken from the request.
+    data: { ...data, role: "USER", isVerified: true },
   });
 };
 
@@ -126,6 +180,10 @@ export const AuthRepository = {
   findUserByEmail,
   findUserById,
   findUserProfileByEmail,
+  createCustomer,
+  updateProfile,
+  subscribeToMailingList,
+  unsubscribeFromMailingList,
   updateUserOTP,
   verifyUser,
   updateUserPassword,

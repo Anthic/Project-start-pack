@@ -13,6 +13,7 @@ import logger from "../../../utils/logger";
 import { CURRENCY, fromCents, toCents } from "../../../utils/money";
 import { OutboxService } from "../Outbox/outbox.service";
 import { PAYABLE_STATES } from "./order.constants";
+import { buyerOrderFields, recordBuyerExtras } from "./order.buyer";
 import { recordOrderEvent } from "./order.events";
 import { displayNameWithNumber, priceCart } from "./order.pricing";
 
@@ -30,7 +31,7 @@ const createStripeCheckoutSession = async (
   payload: ICreateCheckoutSessionPayload,
   userId?: string
 ): Promise<ICheckoutSessionResponse> => {
-  const { customerEmail, customerName, items } = payload;
+  const { customerEmail, items } = payload;
   if (!config.stripe.stripe_secret_key) {
     throw new ApiError(
       httpStatus.INTERNAL_SERVER_ERROR,
@@ -57,8 +58,7 @@ const createStripeCheckoutSession = async (
   const order = await prisma.order.create({
     data: {
       userId: userId || null,
-      customerEmail,
-      customerName: customerName || null,
+      ...buyerOrderFields(payload),
       status: OrderStatus.PENDING,
       totalAmount,
       currency: CURRENCY,
@@ -66,6 +66,7 @@ const createStripeCheckoutSession = async (
       items: { create: orderItemsData },
     },
   });
+  await recordBuyerExtras(payload, userId);
   const frontendUrl = config.url.frontend_url || "http://localhost:3000";
   const expiresAtUnix = Math.floor(Date.now() / 1000) + 35 * 60;
 
@@ -359,7 +360,31 @@ const getOrderStatus = async (orderId: string, sessionId?: string) => {
   };
 };
 
+// Paid orders of one account, newest first. Unpaid or abandoned checkouts are left out, and the
+// delivery links are never included: the client emails those to the buyer.
+const getMyOrders = async (userId: string) => {
+  return prisma.order.findMany({
+    where: {
+      userId,
+      status: { in: [OrderStatus.PAID, OrderStatus.FULFILLED, OrderStatus.REFUNDED] },
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: 100,
+    select: {
+      id: true,
+      orderNumber: true,
+      status: true,
+      totalAmount: true,
+      currency: true,
+      createdAt: true,
+      fulfilledAt: true,
+      items: { select: { id: true, itemTitle: true, quantity: true } },
+    },
+  });
+};
+
 export const OrderService = {
+  getMyOrders,
   createStripeCheckoutSession,
   handleStripeWebhook,
   markOrderPaid,

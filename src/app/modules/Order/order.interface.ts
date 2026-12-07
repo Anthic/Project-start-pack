@@ -6,7 +6,17 @@ export interface ICheckoutItemInput {
 export interface ICreateCheckoutSessionPayload {
   items: ICheckoutItemInput[];
   customerEmail: string;
+  /** Kept for older callers; the checkout form sends firstName and lastName. */
   customerName?: string;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  country?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  comment?: string;
+  mailingListOptIn?: boolean;
 }
 
 export interface ICheckoutSessionResponse {

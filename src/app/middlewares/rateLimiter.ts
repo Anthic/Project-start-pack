@@ -11,9 +11,11 @@ export const loginLimiter = rateLimit({
   skipSuccessfulRequests: true,
 });
 
+// One counter shared by "send code", "verify" and "reset", so it must allow a normal flow with a
+// couple of typos. Guessing a code is limited per email address in the service instead.
 export const otpLimiter = rateLimit({
   windowMs: 5 * 60 * 1000,
-  max: 3,
+  max: 10,
   message: {
     success: false,
     message: "Too many otp requests. Please try again after 5 minutes.",
@@ -63,4 +65,28 @@ export const downloadRateLimiter = rateLimit({
     success: false,
     message: "Too many download attempts. Please try again later.",
   },
+});
+
+// Customer sign-up: a handful of accounts per address per hour is plenty.
+export const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  message: {
+    success: false,
+    message: "Too many sign-up attempts. Please try again later.",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// The public /free-gift form: a few sign-ups per person per hour is plenty.
+export const freeGiftLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  message: {
+    success: false,
+    message: "Too many sign-ups from this connection. Please try again later.",
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
 });

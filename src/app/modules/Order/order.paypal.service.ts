@@ -18,6 +18,7 @@ import { CURRENCY, fromCents, toCents } from "../../../utils/money";
 import { paypalOrdersController } from "../../../helpers/paypal/paypal";
 import { OutboxService } from "../Outbox/outbox.service";
 import { PAYABLE_STATES } from "./order.constants";
+import { buyerOrderFields, recordBuyerExtras } from "./order.buyer";
 import { recordOrderEvent } from "./order.events";
 import { displayNameWithNumber, priceCart } from "./order.pricing";
 import {
@@ -50,7 +51,7 @@ const createPayPalOrder = async (
   payload: ICreateCheckoutSessionPayload,
   userId?: string
 ): Promise<ICreatePayPalOrderResponse> => {
-  const { customerEmail, customerName, items } = payload;
+  const { customerEmail, items } = payload;
 
   const clientId = process.env.PAYPAL_CLIENT_ID || config.paypal.client_id;
   const clientSecret =
@@ -86,8 +87,7 @@ const createPayPalOrder = async (
   const order = await prisma.order.create({
     data: {
       userId: userId || null,
-      customerEmail,
-      customerName: customerName || null,
+      ...buyerOrderFields(payload),
       status: OrderStatus.PENDING,
       totalAmount,
       currency: CURRENCY,
@@ -95,6 +95,8 @@ const createPayPalOrder = async (
       items: { create: orderItemsData },
     },
   });
+
+  await recordBuyerExtras(payload, userId);
 
   // PayPal order
   try {

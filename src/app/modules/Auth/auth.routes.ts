@@ -1,7 +1,7 @@
 import { UserRole } from "@prisma/client";
 import express from "express";
 import auth from "../../middlewares/auth";
-import { loginLimiter, otpLimiter } from "../../middlewares/rateLimiter";
+import { loginLimiter, otpLimiter, registerLimiter } from "../../middlewares/rateLimiter";
 import validateRequest from "../../middlewares/validateRequest";
 import { AuthController } from "./auth.controller";
 import { authValidation } from "./auth.validation";
@@ -14,6 +14,14 @@ router.post(
   loginLimiter,
   validateRequest(authValidation.loginValidationSchema),
   AuthController.loginUser
+);
+
+// 1b. Customer sign-up at checkout (Rate limited). Always creates a plain USER account.
+router.post(
+  "/register",
+  registerLimiter,
+  validateRequest(authValidation.registerValidationSchema),
+  AuthController.registerCustomer
 );
 
 // 2. Verify Account OTP
@@ -58,11 +66,16 @@ router.get(
   AuthController.getMyProfile
 );
 
-// 8. Logout
-router.post(
-  "/logout",
+// 7b. Update my own details (allowlisted fields only)
+router.patch(
+  "/me",
   auth(UserRole.ADMIN, UserRole.USER),
-  AuthController.logOutUser
+  validateRequest(authValidation.updateProfileValidationSchema),
+  AuthController.updateMyProfile
 );
+
+// 8. Logout. Deliberately without the access-token check: it is identified by the refresh cookie,
+// so it still works after the 15-minute access token has expired.
+router.post("/logout", AuthController.logOutUser);
 
 export const AuthRoutes = router;

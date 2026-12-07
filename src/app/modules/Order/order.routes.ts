@@ -9,7 +9,7 @@ import {
 import { OrderValidation } from "./order.validation";
 import { OrderController } from "./order.controller";
 import { OrderAdminController } from "./order.admin.controller";
-import auth from "../../middlewares/auth";
+import auth, { optionalAuth } from "../../middlewares/auth";
 import { UserRole } from "@prisma/client";
 
 const router = express.Router();
@@ -18,6 +18,7 @@ const router = express.Router();
 router.post(
   "/stripe/checkout",
   checkoutRateLimiter,
+  optionalAuth,
   requireIdempotencyKey,
   validateRequest(OrderValidation.createCheckoutSessionZodSchema),
   idempotencyMiddleware,
@@ -28,6 +29,7 @@ router.post(
 router.post(
   "/paypal/create-order",
   checkoutRateLimiter,
+  optionalAuth,
   requireIdempotencyKey,
   validateRequest(OrderValidation.createCheckoutSessionZodSchema),
   idempotencyMiddleware,
@@ -43,6 +45,9 @@ router.post(
   idempotencyMiddleware,
   OrderController.capturePayPalOrder
 );
+
+// A signed-in customer's own order history. Before "/:id/status" and the admin routes.
+router.get("/my", auth(UserRole.USER, UserRole.ADMIN), OrderController.getMyOrders);
 
 // Admin: who bought what, and whether the client has emailed the links yet.
 // Declared before "/:id/status" so "admin" is never read as an order id.

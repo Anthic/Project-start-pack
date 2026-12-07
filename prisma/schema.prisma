@@ -73,6 +73,12 @@ model User {
   phoneNumber String?
   dateOfBirth DateTime?
   address     String?
+  // Billing details remembered from the last checkout, used to fill the form for a returning customer.
+  country          String?
+  city             String?
+  state            String?
+  postalCode       String?
+  mailingListOptIn Boolean @default(false)
   status      UserStatus @default(ACTIVE)
 
   role UserRole @default(USER)
@@ -203,6 +209,16 @@ model Order {
   user              User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
   customerEmail     String
   customerName      String?
+  // Billing details typed at checkout (customerName is "firstName lastName").
+  firstName         String?
+  lastName          String?
+  phone             String?
+  country           String?
+  city              String?
+  state             String?
+  postalCode        String?
+  comment           String?
+  mailingListOptIn  Boolean          @default(false)
   status            OrderStatus      @default(PENDING)
   totalAmount       Float
   currency          String           @default("USD")
@@ -418,4 +434,34 @@ model AlertSetting {
   notifyEmail         String?
 
   @@map("alert_settings")
+}
+
+// Everyone who ticked "add me to the mailing list" at checkout.
+model MailingListSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  firstName String?
+  lastName  String?
+  source    String   @default("checkout")
+  createdAt DateTime @default(now())
+
+  @@map("mailing_list_subscribers")
+}
+
+// People who signed up on /free-gift. sentAt stays empty until an admin has sent them the gifts.
+model FreeGiftSignup {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  firstName    String
+  lastName     String
+  createdAt    DateTime  @default(now())
+  sentAt       DateTime?
+  sentByEmail  String?
+  // Set while an email is being sent, so two clicks (or two admins) cannot send it twice.
+  sendingAt    DateTime?
+  sendAttempts Int       @default(0)
+  lastError    String?
+
+  @@index([sentAt, createdAt])
+  @@map("free_gift_signups")
 }

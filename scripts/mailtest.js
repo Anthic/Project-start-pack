@@ -1,0 +1,11 @@
+require("dotenv").config({ path: process.cwd() + "/.env" });
+const nodemailer = require("nodemailer");
+const clean = (v) => (v || "").trim().replace(/^["']|["']$/g, "").trim();
+const user = clean(process.env.EMAIL), pass = clean(process.env.APP_PASS);
+const host = clean(process.env.SMTP_HOST), port = Number(process.env.SMTP_PORT);
+console.log("EMAIL set:", !!user, "| APP_PASS set:", !!pass, "| SMTP_HOST:", host || "(gmail service)", "| port:", port, "| user:", user.replace(/(.{2}).*(@.*)/, "$1***$2"));
+const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465;
+const t = nodemailer.createTransport(host ? { host, port, secure, auth: { user, pass }, connectionTimeout: 20000 } : { service: "gmail", auth: { user, pass } });
+t.verify().then(() => { console.log("SMTP login OK");
+  return t.sendMail({ from: user, to: "anthickumarsingh2@gmail.com", subject: "Galexis mail test", text: "This is a test email from the Galexis backend mail settings." });
+}).then((i) => console.log("SENT:", i.response)).catch((e) => console.log("FAILED:", e.code || "", (e.message || "").slice(0, 250)));

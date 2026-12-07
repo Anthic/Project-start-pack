@@ -10,6 +10,7 @@ import { CatalogItemRoutes } from "../modules/CatalogItem/catalogItem.routes";
 import { OrderRoutes } from "../modules/Order/order.routes";
 import { EventRoutes } from "../modules/Event/event.routes";
 import { BlogRoutes } from "../modules/Blog/blog.routes";
+import { FreeGiftRoutes } from "../modules/FreeGift/freeGift.routes";
 
 const router = express.Router();
 
@@ -43,6 +44,10 @@ const moduleRoutes = [
   {
     path: "/alerts",
     route: AlertRoutes,
+  },
+  {
+    path: "/free-gift",
+    route: FreeGiftRoutes,
   },
 ];
 

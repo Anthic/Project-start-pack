@@ -8,6 +8,8 @@ import { SubdivisionType, MediaType } from "@prisma/client";
 vi.mock("../src/app/middlewares/rateLimiter", () => ({
   loginLimiter: (_req: any, _res: any, next: any) => next(),
   otpLimiter: (_req: any, _res: any, next: any) => next(),
+  registerLimiter: (_req: any, _res: any, next: any) => next(),
+  freeGiftLimiter: (_req: any, _res: any, next: any) => next(),
   apiLimiter: (_req: any, _res: any, next: any) => next(),
   checkoutRateLimiter: (_req: any, _res: any, next: any) => next(),
   orderStatusRateLimiter: (_req: any, _res: any, next: any) => next(),

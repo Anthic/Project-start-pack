@@ -1,4 +1,4 @@
-import { UserStatus } from "@prisma/client";
+import { Prisma, UserStatus } from "@prisma/client";
 import * as crypto from "crypto";
 import httpStatus from "http-status";
 import { Secret } from "jsonwebtoken";
@@ -42,6 +42,41 @@ const deleteOTPFromRedis = async (email: string): Promise<void> => {
   await redisClient.del(`otp:${email}`);
 };
 
+// A 6-digit code has only a million possibilities, so it may be guessed only a few times. After
+// MAX_OTP_FAILURES wrong tries the code is destroyed and a new one has to be requested. This is
+// counted per email address, so it also holds when the guesses come from many IP addresses.
+const MAX_OTP_FAILURES = 5;
+const otpFailKey = (email: string) => `otp_fail:${email}`;
+
+const tooManyOtpFailures = async (email: string): Promise<boolean> => {
+  try {
+    const n = Number(await redisClient.get(otpFailKey(email)));
+    return n >= MAX_OTP_FAILURES;
+  } catch {
+    return false; // Redis down: the code itself cannot be read either, so nothing to protect
+  }
+};
+
+const recordOtpFailure = async (email: string): Promise<void> => {
+  try {
+    const n = await redisClient.incr(otpFailKey(email));
+    if (n === 1) await redisClient.expire(otpFailKey(email), 300);
+    if (n >= MAX_OTP_FAILURES) await deleteOTPFromRedis(email);
+  } catch {
+    // best effort
+  }
+};
+
+const clearOtpFailures = async (email: string): Promise<void> => {
+  try {
+    await redisClient.del(otpFailKey(email));
+  } catch {
+    // best effort
+  }
+};
+
+const TOO_MANY_ATTEMPTS = "Too many wrong codes. Please request a new code.";
+
 // ── AUTH SERVICES ─────────────────────────────────────────────
 
 const verifyUserByOTP = async (email: string, otp: string,meta?: { ip?: string; userAgent?: string }) => {
@@ -49,6 +84,10 @@ const verifyUserByOTP = async (email: string, otp: string,meta?: { ip?: string; 
 
   if (!user) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP or email.");
+  }
+
+  if (await tooManyOtpFailures(email)) {
+    throw new ApiError(httpStatus.TOO_MANY_REQUESTS, TOO_MANY_ATTEMPTS);
   }
 
   const storedOTP = await getOTPFromRedis(email);
@@ -63,12 +102,14 @@ const verifyUserByOTP = async (email: string, otp: string,meta?: { ip?: string; 
   }
 
   if (!isValid) {
+    await recordOtpFailure(email);
     throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP or email.");
   }
 
   await Promise.all([
     AuthRepository.verifyUser(user.id),
     deleteOTPFromRedis(email),
+    clearOtpFailures(email),
   ]);
 
   const accessToken = jwtHelpers.generateToken(
@@ -213,7 +254,7 @@ const loginUser = async (
 
   if (userData.isVerified === false) {
     const randomOtp = generateSecureOTP();
-    await storeOTPInRedis(userData.email, randomOtp);
+    await storeOTPInRedis(userData.email.toLowerCase(), randomOtp);
 
     await emailQueue.add("send-otp", {
       subject: "Verify Your Account",
@@ -257,9 +298,91 @@ const loginUser = async (
   });
 
   return {
-    data: { accessToken, refreshToken },
+    // The role tells the website where to send the person: admins to the dashboard, customers
+    // to their account page. Nothing secret is in here.
+    data: {
+      accessToken,
+      refreshToken,
+      user: {
+        id: userData.id,
+        email: userData.email,
+        firstName: userData.firstName,
+        lastName: userData.lastName,
+        role: userData.role,
+      },
+    },
     message: "Login successful",
   };
+};
+
+interface IRegisterCustomer {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  phoneNumber?: string;
+  country?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  mailingListOptIn?: boolean;
+}
+
+// A customer account made at checkout ("create an account for faster checkout"). It is a normal
+// USER account: it can never reach the admin dashboard, which only accepts role ADMIN.
+const registerCustomer = async (
+  payload: IRegisterCustomer,
+  meta?: { ip?: string; userAgent?: string }
+) => {
+  const exists = () =>
+    new ApiError(
+      httpStatus.CONFLICT,
+      "An account with this email already exists. Please log in."
+    );
+
+  if (await AuthRepository.findUserByEmail(payload.email)) throw exists();
+
+  const { password, ...profile } = payload;
+  const hashedPassword = await hashPassword(password);
+
+  let user;
+  try {
+    user = await AuthRepository.createCustomer({ ...profile, password: hashedPassword });
+  } catch (err) {
+    // Two sign-ups for the same address at the same moment.
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      throw exists();
+    }
+    throw err;
+  }
+
+  const accessToken = jwtHelpers.generateToken(
+    { id: user.id, email: user.email, role: user.role },
+    config.jwt.jwt_secret as Secret,
+    config.jwt.expires_in as string
+  );
+  const refreshToken = jwtHelpers.generateToken(
+    { id: user.id, email: user.email, role: user.role },
+    config.jwt.refresh_token_secret as Secret,
+    config.jwt.refresh_token_expires_in as string
+  );
+
+  await AuthRepository.createSession({
+    userId: user.id,
+    hashedToken: hashToken(refreshToken),
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    ipAddress: meta?.ip,
+    userAgent: meta?.userAgent,
+  });
+
+  await AuthRepository.createAuditLog({
+    userId: user.id,
+    action: "CUSTOMER_REGISTERED",
+    ipAddress: meta?.ip,
+    userAgent: meta?.userAgent,
+  });
+
+  return { accessToken, refreshToken };
 };
 
 const getMyProfile = async (email: string) => {
@@ -276,15 +399,47 @@ const getMyProfile = async (email: string) => {
   return userProfile;
 };
 
+interface IUpdateProfile {
+  firstName?: string;
+  lastName?: string;
+  phoneNumber?: string | null;
+  country?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+  mailingListOptIn?: boolean;
+}
+
+// A customer edits their own details. Only the fields in IUpdateProfile can change: email, role,
+// status and password are deliberately not in the list.
+const updateMyProfile = async (userId: string, payload: IUpdateProfile) => {
+  const user = await AuthRepository.updateProfile(userId, payload);
+
+  if (payload.mailingListOptIn === true) {
+    await AuthRepository.subscribeToMailingList(user.email, user.firstName, user.lastName);
+  } else if (payload.mailingListOptIn === false) {
+    await AuthRepository.unsubscribeFromMailingList(user.email);
+  }
+  return AuthRepository.findUserProfileByEmail(user.email);
+};
+
 const forgetPassword = async (email: string,meta?: { ip?: string; userAgent?: string }) => {
   const user = await AuthRepository.findUserByEmail(email);
 
   if (!user) return;
 
+  // One code mail per minute per address, so the form cannot be used to flood someone's inbox.
+  try {
+    const first = await redisClient.set(`otp_cooldown:${email}`, "1", "EX", 60, "NX");
+    if (first === null) return;
+  } catch {
+    // best effort: without Redis the code cannot be stored anyway
+  }
+
   const randomOtp = generateSecureOTP();
 
-
   await storeOTPInRedis(email, randomOtp);
+  await clearOtpFailures(email);
 
 
   await emailQueue.add("send-reset-otp", {
@@ -310,6 +465,10 @@ const resetPassword = async (
     throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP or email.");
   }
 
+  if (await tooManyOtpFailures(payload.email)) {
+    throw new ApiError(httpStatus.TOO_MANY_REQUESTS, TOO_MANY_ATTEMPTS);
+  }
+
   const storedOTP = await getOTPFromRedis(payload.email);
 
   if (!storedOTP) {
@@ -317,6 +476,7 @@ const resetPassword = async (
   }
 
   if (!isOTPValid(payload.otp, storedOTP)) {
+    await recordOtpFailure(payload.email);
     throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP or email.");
   }
 
@@ -326,6 +486,7 @@ const resetPassword = async (
   await Promise.all([
     AuthRepository.updateUserPassword(user.id, hashedPassword),
     deleteOTPFromRedis(payload.email),
+    clearOtpFailures(payload.email),
     AuthRepository.deleteAllUserSessions(user.id),
   ]);
 
@@ -369,21 +530,21 @@ const changePassword = async (
     userAgent: meta?.userAgent,
   });
 };
+// Signing out must work even when the short-lived access token has already run out, otherwise the
+// refresh cookie would survive and the next page load would quietly sign the person back in. So
+// the session is found from the refresh token itself.
 const logOutUser = async (
-  userId: string,
-  refreshTokenString: string,
+  refreshTokenString: string | undefined,
   meta?: { ip?: string; userAgent?: string }
 ) => {
-  if (refreshTokenString) {
-    const hashedToken = hashToken(refreshTokenString);
-    const session = await AuthRepository.findSessionByHashedToken(hashedToken);
-    if (session) {
-      await AuthRepository.deleteSession(session.id);
-    }
-  }
+  if (!refreshTokenString) return;
 
+  const session = await AuthRepository.findSessionByHashedToken(hashToken(refreshTokenString));
+  if (!session) return;
+
+  await AuthRepository.deleteSession(session.id);
   await AuthRepository.createAuditLog({
-    userId,
+    userId: session.userId,
     action: "LOGOUT",
     ipAddress: meta?.ip,
     userAgent: meta?.userAgent,
@@ -394,8 +555,10 @@ export const AuthServices = {
   verifyUserByOTP,
   refreshToken,
   loginUser,
+  registerCustomer,
   logOutUser,
   getMyProfile,
+  updateMyProfile,
   forgetPassword,
   resetPassword,
   changePassword
