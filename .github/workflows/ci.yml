@@ -14,6 +14,42 @@ jobs:
     name: TypeCheck, Tests & Build
     runs-on: ubuntu-latest
 
+    # Real Postgres + Redis, so the integration tests exercise the same behaviour as production
+    # (unique constraints, atomic updates, Redis-backed rate limits and OTP/session keys).
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: starter_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d starter_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      NODE_ENV: test
+      INTEGRATION: "1"
+      DATABASE_URL: postgresql://ci:ci_password@localhost:5432/starter_ci
+      REDIS_HOST: localhost
+      REDIS_PORT: "6379"
+      # CI-only throwaway secrets (never used outside this job)
+      JWT_SECRET: ci-only-jwt-secret-0123456789abcdef0123456789
+      REFRESH_TOKEN_SECRET: ci-only-refresh-secret-0123456789abcdef01234
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,10 +66,13 @@ jobs:
       - name: Generate Prisma Client
         run: npx prisma generate
 
+      - name: Apply database migrations
+        run: npx prisma migrate deploy
+
       - name: Type Check (TypeScript)
         run: npx tsc --noEmit
 
-      - name: Run Unit Tests (Vitest)
+      - name: Run Unit + Integration Tests (Vitest)
         run: npm test
 
       - name: Build TypeScript Project
@@ -64,10 +103,16 @@ jobs:
             git pull origin main
 
             # Docker image build করো
-            docker compose build app
+            docker compose --env-file .env.docker build app
 
-            # Zero-downtime deploy: নতুন container তুলে পুরানো বন্ধ করো
-            docker compose up -d app
+            # Apply pending DB migrations BEFORE the new app starts (fails the deploy if one fails).
+            # The old version is still serving while this runs, so every migration must be backward
+            # compatible (add columns/tables first, remove old ones in a LATER release).
+            docker compose --env-file .env.docker run --rm app npx prisma migrate deploy
+
+            # Recreates the app container: expect a few seconds of downtime. For none, run two
+            # instances behind the proxy and roll them one at a time.
+            docker compose --env-file .env.docker up -d app
 
             # পুরানো unused image clean করো
             docker image prune -f

@@ -1,5 +1,5 @@
 import { PrismaClient, UserRole, UserStatus } from "@prisma/client";
-import bcrypt from "bcryptjs";
+import * as bcrypt from "bcrypt";
 import dotenv from "dotenv";
 import path from "path";
 
@@ -11,45 +11,35 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("\n Starting Database Seeding...\n");
 
-  const superAdminEmail = process.env.SUPER_ADMIN_EMAIL || "superadmin@yopmail.com";
-  const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD || "SuperAdmin@123456";
+  // No fallback credentials: refuse to seed without explicit values.
+  const email = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.SUPER_ADMIN_PASSWORD;
 
-  const hashedSuperAdminPassword = await bcrypt.hash(superAdminPassword, 12);
+  if (!email || !password) {
+    throw new Error("Set SUPER_ADMIN_EMAIL and SUPER_ADMIN_PASSWORD before seeding.");
+  }
+  if (process.env.NODE_ENV === "production" && password.length < 16) {
+    throw new Error("SUPER_ADMIN_PASSWORD must be at least 16 characters in production.");
+  }
 
-  // 1. Seed Super Admin (Idempotent using upsert)
-  const superAdmin = await prisma.user.upsert({
-    where: { email: superAdminEmail },
+  const hashedPassword = await bcrypt.hash(password, 12);
+
+  // Idempotent: an existing admin is left untouched.
+  const admin = await prisma.user.upsert({
+    where: { email },
     update: {},
     create: {
       firstName: "Super",
       lastName: "Admin",
-      email: superAdminEmail,
-      password: hashedSuperAdminPassword,
+      email,
+      password: hashedPassword,
       role: UserRole.ADMIN,
       status: UserStatus.ACTIVE,
       isVerified: true,
       privacyPolicyAccepted: true,
     },
   });
-  console.log(`✅ [1/2] Super Admin Ready: ${superAdmin.email}`);
-
-  // 2. Seed System Admin
-  const admin = await prisma.user.upsert({
-    where: { email: "admin@starter.com" },
-    update: {},
-    create: {
-      firstName: "System",
-      lastName: "Admin",
-      email: "admin@starter.com",
-      password: hashedSuperAdminPassword,
-      role: UserRole.ADMIN,
-      status: UserStatus.ACTIVE,
-      isVerified: true,
-      privacyPolicyAccepted: true,
-    },
-  });
-  console.log(`✅ [2/2] System Admin Ready: ${admin.email}`);
-
+  console.log(`Super Admin ready: ${admin.email}`);
 }
 
 main()

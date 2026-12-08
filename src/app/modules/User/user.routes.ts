@@ -1,23 +1,26 @@
 import { UserRole } from "@prisma/client";
 import express from "express";
-import { upload } from "../../../helpers/file/fileUploader";
+import { imageUploadSingle } from "../../../helpers/file/fileUploader";
 import auth from "../../middlewares/auth";
+import { authIpLimiter, socialLoginLimiter } from "../../middlewares/rateLimiter";
 import validateRequest from "../../middlewares/validateRequest";
 import { UserController } from "./user.controller";
 import { UserValidation } from "./user.validation";
 
 const router = express.Router();
 
-const singleUpload = upload.single("image");
+const singleUpload = imageUploadSingle("image");
 
 router.post(
   "/create-user",
+  authIpLimiter,
   validateRequest(UserValidation.createUserValidationSchema),
   UserController.createUser
 );
 
 router.post(
   "/create-social-user",
+  socialLoginLimiter,
   validateRequest(UserValidation.createSocialUserValidationSchema),
   UserController.createSocialUser
 );

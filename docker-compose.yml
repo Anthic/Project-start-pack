@@ -1,20 +1,20 @@
-version: '3.8'
-
+# Run every command with the env file so the ${VARS} below are filled in:
+#   docker compose --env-file .env.docker up -d
 services:
   postgres:
     image: postgres:16-alpine
     container_name: starter_postgres
     restart: always
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password123
-      POSTGRES_DB: starter_db
-    ports:
-      - '5432:5432'
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env.docker}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.docker}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env.docker}
+    # No "ports:" on purpose. Only containers on this compose network can reach the database.
+    # Need a DB client from your laptop? Use an SSH tunnel:  ssh -L 5432:localhost:5432 user@server
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -23,12 +23,15 @@ services:
     image: redis:7-alpine
     container_name: starter_redis
     restart: always
-    ports:
-      - '6379:6379'
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env.docker}
+    # The password is read from the container environment, so it never appears in the process list.
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes"]
+    # No "ports:" on purpose (same reason as postgres).
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -41,11 +44,16 @@ services:
     restart: always
     env_file: .env.docker
     environment:
-      - NODE_ENV=production
-      - REDIS_HOST=redis
-      - PORT=8000
+      NODE_ENV: production
+      PORT: "8000"
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      # Built from the same variables as the postgres service, so the two can never drift apart.
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
     ports:
-      - '8000:8000'
+      # Publish only on localhost and put Caddy or nginx (TLS) in front.
+      # If you must expose the app directly for now, change this to '8000:8000'.
+      - '127.0.0.1:8000:8000'
     depends_on:
       postgres:
         condition: service_healthy

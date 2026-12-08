@@ -1,10 +1,9 @@
 import { z } from "zod";
+import { emailField } from "../../../utils/normalizeEmail";
 
 const loginValidationSchema = z.object({
   body: z.object({
-    email: z
-      .string({ required_error: "Email is required" })
-      .email("Please provide a valid email address"),
+    email: emailField(),
     password: z
       .string({ required_error: "Password is required" })
       .min(8, "Password must be at least 8 characters"),
@@ -13,17 +12,13 @@ const loginValidationSchema = z.object({
 
 const forgetPasswordValidationSchema = z.object({
   body: z.object({
-    email: z
-      .string({ required_error: "Email is required" })
-      .email("Please provide a valid email address"),
+    email: emailField(),
   }),
 });
 
 const verifyOTPValidationSchema = z.object({
   body: z.object({
-    email: z
-      .string({ required_error: "Email is required" })
-      .email("Please provide a valid email address"),
+    email: emailField(),
     otp: z
       .string({ required_error: "OTP is required" })
       .length(6, "OTP must be exactly 6 digits")
@@ -33,9 +28,7 @@ const verifyOTPValidationSchema = z.object({
 
 const resetPasswordValidationSchema = z.object({
   body: z.object({
-    email: z
-      .string({ required_error: "Email is required" })
-      .email("Please provide a valid email address"),
+    email: emailField(),
     otp: z
       .string({ required_error: "OTP is required" })
       .length(6, "OTP must be exactly 6 digits")

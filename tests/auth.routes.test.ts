@@ -4,7 +4,12 @@ import request from "supertest";
 // Mock rate limiters so they don't block consecutive tests
 vi.mock("../src/app/middlewares/rateLimiter", () => ({
   loginLimiter: (_req: any, _res: any, next: any) => next(),
-  otpLimiter: (_req: any, _res: any, next: any) => next(),
+  authIpLimiter: (_req: any, _res: any, next: any) => next(),
+  otpVerifyLimiter: (_req: any, _res: any, next: any) => next(),
+  otpRequestLimiter: (_req: any, _res: any, next: any) => next(),
+  resetPasswordLimiter: (_req: any, _res: any, next: any) => next(),
+  socialLoginLimiter: (_req: any, _res: any, next: any) => next(),
+  adminPanelLimiter: (_req: any, _res: any, next: any) => next(),
   apiLimiter: (_req: any, _res: any, next: any) => next(),
 }));
 

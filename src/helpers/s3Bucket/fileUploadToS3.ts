@@ -2,7 +2,9 @@ import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import fs from "fs";
 import multer from "multer";
 import path from "path";
+import { v4 as uuidv4 } from "uuid";
 import config from "../../config";
+import { ALLOWED_TYPES } from "../file/fileTypes";
 import { fileFilter } from "../file/fileFilter";
 
 // Initialize S3 client
@@ -69,8 +71,8 @@ export const s3Uploader = multer({
       cb(null, uploadPath);
     },
     filename: (req, file, cb) => {
-      const uniqueSuffix = `${Date.now()}-${file.originalname}`;
-      cb(null, uniqueSuffix);
+      // never use the client's file name
+      cb(null, `${uuidv4()}${ALLOWED_TYPES[file.mimetype] ?? ""}`);
     },
   }),
   fileFilter: fileFilter,

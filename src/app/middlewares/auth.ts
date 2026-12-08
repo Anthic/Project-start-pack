@@ -4,7 +4,9 @@ import httpStatus from "http-status";
 import { Secret } from "jsonwebtoken";
 import config from "../../config";
 import ApiError from "../../errors/ApiErrors";
+import redisClient from "../../config/redis";
 import prisma from "../../shared/prisma";
+import logger from "../../utils/logger";
 import { jwtHelpers } from "../../utils/jwtHelpers";
 
 //  auth(UserRole.SUPER_ADMIN, UserRole.ADMIN)
@@ -40,7 +42,8 @@ const auth = (...roles: string[]) => {
           id : true,
           email : true,
           role : true, 
-          status : true
+          status : true,
+          tokenVersion : true
         }
       });
 
@@ -52,11 +55,31 @@ const auth = (...roles: string[]) => {
         throw new ApiError(httpStatus.FORBIDDEN , "Your account is not active!")
       }
 
+      // Password changed / account suspended / token theft detected since this token was issued.
+      if ((verifiedUser.tv ?? 0) !== (user.tokenVersion ?? 0)) {
+        throw new ApiError(httpStatus.UNAUTHORIZED, "Your session is no longer valid. Please log in again.");
+      }
+
+      // Logged out on this device: the refresh session is gone, so its access token must die too.
+      if (verifiedUser.sid) {
+        let revoked = false;
+        try {
+          revoked = (await redisClient.exists(`revoked:sid:${verifiedUser.sid}`)) === 1;
+        } catch (err) {
+          // Redis down: stay available rather than lock every user out. The token still expires on its own.
+          logger.warn("Revoked-session check skipped (Redis unavailable)");
+        }
+        if (revoked) {
+          throw new ApiError(httpStatus.UNAUTHORIZED, "You have been logged out. Please log in again.");
+        }
+      }
+
       if(roles.length && !roles.includes(user.role)){
         throw new ApiError(httpStatus.FORBIDDEN , "Forbidden!")
       }
 
-      req.user = verifiedUser;
+      // Identity and role come from the database row we just loaded, not from the (possibly stale) token.
+      req.user = { ...verifiedUser, id: user.id, email: user.email, role: user.role };
       next();
     } catch (err) {
       next(err);

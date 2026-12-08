@@ -10,6 +10,7 @@ import { env } from "./env";
 export default {
   env: env.NODE_ENV,
   port: env.PORT,
+  trust_proxy_hops: env.TRUST_PROXY_HOPS,
   url: {
     frontend_url: env.FRONTEND_URL,
     backend_url: process.env.BACKEND_URL,
@@ -32,11 +33,6 @@ export default {
     stripe_client_id: process.env.STRIPE_CLIENT_ID,
     stripe_webhook_secret: process.env.STRIPE_WEBHOOK_SECRET,
   },
-  paypal: {
-    client_id: process.env.PAYPEL_CLIENT_ID,
-    client_secret: process.env.PAYPAL_CLIENT_SECRET,
-    mode: process.env.PAYPAL_MODE,
-  },
   sendGrid: {
     api_key: process.env.SENDGRID_API_KEY,
     email_from: process.env.SENDGRID_EMAIL,
@@ -58,6 +54,14 @@ export default {
   super_admin: {
     email: env.SUPER_ADMIN_EMAIL,
     password: env.SUPER_ADMIN_PASSWORD,
+  },
+  google: {
+    client_id: env.GOOGLE_CLIENT_ID,
+  },
+  bull_board: {
+    enabled: env.ENABLE_BULL_BOARD === "true",
+    user: env.BULL_BOARD_USER,
+    password: env.BULL_BOARD_PASSWORD,
   },
   sentry: {
     dsn: env.SENTRY_DSN,

@@ -1,7 +1,13 @@
 import { UserRole } from "@prisma/client";
 import express from "express";
 import auth from "../../middlewares/auth";
-import { loginLimiter, otpLimiter } from "../../middlewares/rateLimiter";
+import {
+  authIpLimiter,
+  loginLimiter,
+  otpRequestLimiter,
+  otpVerifyLimiter,
+  resetPasswordLimiter,
+} from "../../middlewares/rateLimiter";
 import validateRequest from "../../middlewares/validateRequest";
 import { AuthController } from "./auth.controller";
 import { authValidation } from "./auth.validation";
@@ -14,6 +20,7 @@ const router = express.Router();
 // 0. User Registration (Public)
 router.post(
   "/register",
+  authIpLimiter,
   validateRequest(UserValidation.createUserValidationSchema),
   UserController.createUser
 );
@@ -21,32 +28,36 @@ router.post(
 // 1. User Login (Rate limited)
 router.post(
   "/login",
-  loginLimiter,
+  authIpLimiter,
   validateRequest(authValidation.loginValidationSchema),
+  loginLimiter,
   AuthController.loginUser
 );
 
 // 2. Verify Account OTP
 router.post(
   "/verify-otp",
-  otpLimiter,
+  authIpLimiter,
   validateRequest(authValidation.verifyOTPValidationSchema),
+  otpVerifyLimiter,
   AuthController.verifyUserByOTP
 );
 
 // 3. Request Password Reset OTP
 router.post(
   "/forgot-password",
-  otpLimiter,
+  authIpLimiter,
   validateRequest(authValidation.forgetPasswordValidationSchema),
+  otpRequestLimiter,
   AuthController.forgetPassword
 );
 
 // 4. Complete Password Reset (Public with OTP Gate)
 router.post(
   "/reset-password",
-  otpLimiter,
+  authIpLimiter,
   validateRequest(authValidation.resetPasswordValidationSchema),
+  resetPasswordLimiter,
   AuthController.resetPassword
 );
 

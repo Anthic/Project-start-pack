@@ -1,5 +1,6 @@
 import { UserStatus } from "@prisma/client";
 import { z } from "zod";
+import { emailField } from "../../../utils/normalizeEmail";
 
 const createUserValidationSchema = z.object({
   body: z.object({
@@ -7,9 +8,7 @@ const createUserValidationSchema = z.object({
       .string({ required_error: "First name is required" })
       .min(1, "First name cannot be empty"),
     lastName: z.string().optional(),
-    email: z
-      .string({ required_error: "Email is required" })
-      .email("Please provide a valid email address"),
+    email: emailField(),
     password: z
       .string({ required_error: "Password is required" })
       .min(8, "Password must be at least 8 characters"),
@@ -23,29 +22,35 @@ const createUserValidationSchema = z.object({
 
 const createSocialUserValidationSchema = z.object({
   body: z.object({
-    name: z
-      .string({ required_error: "Name is required" })
-      .min(1, "Name cannot be empty"),
-    email: z
-      .string({ required_error: "Email is required" })
-      .email("Please provide a valid email address"),
-    image: z.string().optional(),
-    provider: z
-      .string({ required_error: "OAuth provider is required" })
-      .min(1, "Provider cannot be empty"),
+    provider: z.literal("google", {
+      errorMap: () => ({ message: "Only the 'google' provider is supported" }),
+    }),
+    idToken: z
+      .string({ required_error: "idToken is required" })
+      .min(20, "idToken is invalid"),
   }),
 });
 
-const updateUserValidationSchema = z.object({
-  body: z.object({
-    firstName: z.string().optional(),
-    lastName: z.string().optional(),
-    phoneNumber: z.string().optional(),
-    dateOfBirth: z.string().optional(),
-    address: z.string().optional(),
-    data: z.string().optional(), // For multipart/form-data where json is stringified in 'data'
-  }),
-});
+/**
+ * The profile fields a user may change. The controller parses the (possibly multipart) body and
+ * validates it against this schema; unknown fields are dropped, so role/email/status can never slip in.
+ */
+const updateUserPayloadSchema = z
+  .object({
+    firstName: z.string().trim().min(1, "First name cannot be empty").max(100).optional(),
+    lastName: z.string().trim().max(100).optional(),
+    phoneNumber: z
+      .string()
+      .trim()
+      .regex(/^\+?[0-9\s\-()]{6,20}$/, "Phone number is invalid")
+      .optional(),
+    dateOfBirth: z.coerce
+      .date({ invalid_type_error: "Date of birth is invalid" })
+      .max(new Date(), "Date of birth cannot be in the future")
+      .optional(),
+    address: z.string().trim().max(300).optional(),
+  })
+  .strip();
 
 const updateStatusValidationSchema = z.object({
   body: z.object({
@@ -58,6 +63,6 @@ const updateStatusValidationSchema = z.object({
 export const UserValidation = {
   createUserValidationSchema,
   createSocialUserValidationSchema,
-  updateUserValidationSchema,
+  updateUserPayloadSchema,
   updateStatusValidationSchema,
 };

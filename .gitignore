@@ -1,13 +1,13 @@
 node_modules
 dist
 .vercel
-.env
 .docs
 .agent
 logs
 coverage
 *.log
-.env*
 .env.docker
 !.env.example
 !.env.docker.example
+uploads
+config.bat

@@ -6,7 +6,8 @@ import prisma from "../src/shared/prisma";
 import redisClient from "../src/config/redis";
 import config from "../src/config";
 import stripe from "../src/helpers/stripe/stripe";
-import emailSender from "../src/helpers/emailSender/emailSender";
+import { emailQueue } from "../src/config/queue";
+import { issueOtp, consumeOtp } from "../src/utils/otpStore";
 import { UserService } from "../src/app/modules/User/user.service";
 import { AuthServices } from "../src/app/modules/Auth/auth.service";
 
@@ -34,6 +35,29 @@ vi.mock("../src/config/redis", () => ({
     del: vi.fn().mockResolvedValue(1),
   },
 }));
+
+vi.mock("../src/utils/otpStore", () => ({
+  issueOtp: vi.fn().mockResolvedValue(undefined),
+  consumeOtp: vi.fn().mockResolvedValue(undefined),
+  clearOtp: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock("../src/config/queue", () => ({ emailQueue: { add: vi.fn() } }));
+
+// The real limiters talk to Redis; here Redis is a stub, so they are replaced by pass-throughs.
+vi.mock("../src/app/middlewares/rateLimiter", () => {
+  const pass = (_req: any, _res: any, next: any) => next();
+  return {
+    loginLimiter: pass,
+    authIpLimiter: pass,
+    otpVerifyLimiter: pass,
+    otpRequestLimiter: pass,
+    resetPasswordLimiter: pass,
+    socialLoginLimiter: pass,
+    adminPanelLimiter: pass,
+    apiLimiter: pass,
+  };
+});
 
 vi.mock("../src/helpers/stripe/stripe", () => ({
   default: {
@@ -106,19 +130,16 @@ describe("Bug Fixes Verification Suite", () => {
       });
 
       expect(result.email).toBe("newuser@example.com");
-      // Verify OTP was stored in Redis with 300s TTL
-      expect(redisClient.set).toHaveBeenCalledWith(
-        "otp:newuser@example.com",
-        expect.stringMatching(/^\d{6}$/),
-        "EX",
-        300
-      );
-      // Verify emailSender was triggered
-      expect(emailSender).toHaveBeenCalledWith(
-        "Verify Your Account",
-        "newuser@example.com",
-        expect.stringContaining("OTP Verification")
-      );
+      // The OTP is issued through otpStore (HMAC in Redis) and mailed by the worker
+      expect(issueOtp).toHaveBeenCalledWith("newuser@example.com", "verify");
+      expect(emailQueue.add).toHaveBeenCalledWith("send-otp", {
+        template: "verify-otp",
+        to: "newuser@example.com",
+      });
+      // and no OTP is written to the users table any more
+      const createArg = vi.mocked(prisma.user.create).mock.calls[0][0] as any;
+      expect(createArg.data.otp).toBeUndefined();
+      expect(createArg.data.otpExpiresAt).toBeUndefined();
     });
 
     it("should successfully verify OTP from Redis in verifyUserByOTP", async () => {
@@ -135,13 +156,11 @@ describe("Bug Fixes Verification Suite", () => {
         isVerified: true,
       } as any);
 
-      vi.mocked(redisClient.get).mockResolvedValue("123456");
-
       const result = await AuthServices.verifyUserByOTP("newuser@example.com", "123456");
 
       expect(result.accessToken).toBeDefined();
       expect(result.refreshToken).toBeDefined();
-      expect(redisClient.del).toHaveBeenCalledWith("otp:newuser@example.com");
+      expect(consumeOtp).toHaveBeenCalledWith("newuser@example.com", "123456", "verify");
     });
   });
 
@@ -267,7 +286,8 @@ describe("Bug Fixes Verification Suite", () => {
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
-      expect(response.body.message).toContain("Check your email for OTP");
+      // Same wording for new and already-registered emails (no account enumeration).
+      expect(response.body.message).toContain("check your inbox");
     });
 
     it("POST /api/v1/user/create-user should also reject invalid body with 400", async () => {

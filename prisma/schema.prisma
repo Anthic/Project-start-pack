@@ -42,6 +42,11 @@ model User {
 
   stripeCustomerId String?
   provider         String?
+  // Google's stable account id (the `sub` claim). Emails can change; this cannot.
+  googleId         String?   @unique
+  // Bumped on password change/reset, suspension and token-theft detection. Every access token carries
+  // the value it was issued with, so bumping it invalidates all of that user's access tokens at once.
+  tokenVersion     Int       @default(0)
   sessions         Session[]
   auditLogs        AuditLog[]
   createdAt        DateTime   @default(now())
@@ -55,6 +60,10 @@ model Session {
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   hashedToken String   @unique
+  // The token this session used before its last rotation. Lets a second tab / a retried request that
+  // still holds the old cookie be told "just refreshed, retry" instead of being treated as theft.
+  prevHashedToken String?   @unique
+  rotatedAt       DateTime?
   userAgent   String?
   ipAddress   String?
   expiresAt   DateTime
@@ -62,6 +71,8 @@ model Session {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([userId])
+  @@index([expiresAt])
   @@map("sessions")
 }
 
@@ -76,15 +87,4 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@map("audit_logs")
-}
-
-model Test {
-  id String @id @default(cuid())
-
-  name String
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("tests")
 }

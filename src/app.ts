@@ -14,12 +14,21 @@ import swaggerUi from "swagger-ui-express";
 import { swaggerDocs } from "./config/swagger";
 import { requestIdMiddleware } from "./app/middlewares/requestId";
 import { initSentry } from "./utils/sentry";
-import { apiLimiter } from "./app/middlewares/rateLimiter";
+import { adminPanelLimiter, apiLimiter } from "./app/middlewares/rateLimiter";
+import { basicAuth } from "./app/middlewares/basicAuth";
+import { serveUploads } from "./app/middlewares/serveUploads";
+import config from "./config";
+import ApiError from "./errors/ApiErrors";
 import { createBullBoard } from "@bull-board/api";
 import { BullMQAdapter } from "@bull-board/api/bullMQAdapter";
 import { ExpressAdapter } from "@bull-board/express";
 import { emailQueue } from "./config/queue";
 const app: Application = express();
+
+// Number of reverse proxies between the internet and Node (Caddy/nginx on the same host = 1,
+// Cloudflare -> nginx -> app = 2). Never `true`: that would trust a client-supplied X-Forwarded-For.
+// Must be set before any middleware that reads req.ip (rate limiters, logging).
+app.set("trust proxy", config.trust_proxy_hops);
 
 // Initialize Sentry error tracking early
 initSentry();
@@ -37,7 +46,7 @@ export const corsOptions = {
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      callback(new Error("Not allowed by CORS"));
+      callback(new ApiError(httpStatus.FORBIDDEN, "Origin not allowed by CORS"));
     }
   },
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
@@ -62,7 +71,7 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 // app.use("/uploads", express.static(path.join("/var/www/uploads")));
-app.use("/uploads", express.static(path.join(process.cwd(), "uploads"))); // Serve static files from the "uploads" directory
+app.use("/uploads", serveUploads);
 
 // Correlation ID middleware
 app.use(requestIdMiddleware);
@@ -78,22 +87,30 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 // Apply rate limiting to all API endpoints
 app.use("/api", apiLimiter);
 
-// Bull Board queue monitoring dashboard
-try {
+// Bull Board queue dashboard: OFF unless ENABLE_BULL_BOARD=true, and always behind Basic auth.
+// Failed attempts are rate limited (5 per 15 minutes per IP) by adminPanelLimiter.
+if (config.bull_board.enabled) {
   const bullBoardAdapter = new ExpressAdapter();
   bullBoardAdapter.setBasePath("/admin/queues");
   createBullBoard({
     queues: [new BullMQAdapter(emailQueue)],
     serverAdapter: bullBoardAdapter,
   });
-  app.use("/admin/queues", bullBoardAdapter.getRouter());
-} catch {
-  // Ignored in unit testing environments where queue is mocked
+  app.use(
+    "/admin/queues",
+    adminPanelLimiter,
+    basicAuth(config.bull_board.user as string, config.bull_board.password as string),
+    bullBoardAdapter.getRouter()
+  );
 }
 
 // Setup API routes
 app.use("/api/v1", router);
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+// API docs map every endpoint for an attacker: only expose them outside production
+// (set ENABLE_API_DOCS=true to publish them on purpose).
+if (config.env !== "production" || process.env.ENABLE_API_DOCS === "true") {
+  app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+}
 // health check
 app.get("/health", async (req, res) => {
   try {

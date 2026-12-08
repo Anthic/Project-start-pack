@@ -1,112 +1,92 @@
 import { UserStatus } from "@prisma/client";
-import * as crypto from "crypto";
 import httpStatus from "http-status";
 import { Secret } from "jsonwebtoken";
 import config from "../../../config";
 import { emailQueue } from "../../../config/queue";
 import redisClient from "../../../config/redis";
-import { otpEmail } from "../../../emails/otpEmail";
 import ApiError from "../../../errors/ApiErrors";
+import * as crypto from "crypto";
+import { accessTokenTtlSeconds, issueTokenPair, REFRESH_TOKEN_TTL_MS } from "../../../utils/authTokens";
 import { jwtHelpers } from "../../../utils/jwtHelpers";
-import { comparePassword, hashPassword } from "../../../utils/passwordHelpers";
-import { AuthRepository } from "./auth.repository";
-import { hashToken } from "../../../utils/tokenHelpers";
 import logger from "../../../utils/logger";
+import { consumeOtp, issueOtp } from "../../../utils/otpStore";
+import { comparePassword, hashPassword } from "../../../utils/passwordHelpers";
+import { hashToken } from "../../../utils/tokenHelpers";
+import { AuthRepository } from "./auth.repository";
 
-// ── HELPERS ───────────────────────────────────────────────────
+type Meta = { ip?: string; userAgent?: string };
 
-const generateSecureOTP = (): string => {
-  return crypto.randomInt(100000, 999999).toString();
+/** A second request holding the OLD cookie within this window is a retry / second tab, not theft. */
+const ROTATION_GRACE_MS = 20_000;
+
+// Compared against when the email is unknown, so "no such user" costs the same time as "wrong password".
+let dummyHash: Promise<string> | undefined;
+const getDummyHash = () => (dummyHash ??= hashPassword("not-a-real-password"));
+
+/** Create a session for a fresh token pair. Used by every login path. */
+const startSession = async (
+  user: { id: string; email: string; role: string; tokenVersion?: number },
+  meta?: Meta
+) => {
+  // The id is chosen up front so the access token can name its session (`sid`).
+  const sessionId = crypto.randomUUID();
+  const { accessToken, refreshToken } = issueTokenPair(user, sessionId);
+  await AuthRepository.createSession({
+    id: sessionId,
+    userId: user.id,
+    hashedToken: hashToken(refreshToken),
+    expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
+    ipAddress: meta?.ip,
+    userAgent: meta?.userAgent,
+  });
+  return { accessToken, refreshToken };
 };
 
-const isOTPValid = (inputOTP: string, storedOTP: string): boolean => {
-  if (inputOTP.length !== storedOTP.length) return false;
-  return crypto.timingSafeEqual(
-    Buffer.from(inputOTP),
-    Buffer.from(storedOTP)
+/** Deny this session's access tokens until they would have expired anyway. Redis hiccups must not break logout. */
+const revokeSessionAccess = async (sessionId: string) => {
+  try {
+    await redisClient.set(`revoked:sid:${sessionId}`, "1", "EX", accessTokenTtlSeconds());
+  } catch (err) {
+    logger.error("Could not record revoked session", { err });
+  }
+};
+
+// The audit trail must never turn a successful action into a failed request.
+const audit = (data: Parameters<typeof AuthRepository.createAuditLog>[0]) =>
+  Promise.resolve(AuthRepository.createAuditLog(data)).catch((err) =>
+    logger.error(`Audit log write failed (${data.action})`, { err })
   );
-};
-
-
-
-const storeOTPInRedis = async (email: string, otp: string): Promise<void> => {
-  const key = `otp:${email}`;
-  await redisClient.set(key, otp, "EX", 300); 
-};
-
-const getOTPFromRedis = async (email: string): Promise<string | null> => {
-  return redisClient.get(`otp:${email}`);
-};
-
-const deleteOTPFromRedis = async (email: string): Promise<void> => {
-  await redisClient.del(`otp:${email}`);
-};
 
 // ── AUTH SERVICES ─────────────────────────────────────────────
 
-const verifyUserByOTP = async (email: string, otp: string,meta?: { ip?: string; userAgent?: string }) => {
+const verifyUserByOTP = async (email: string, otp: string, meta?: Meta) => {
   const user = await AuthRepository.findUserByEmail(email);
 
   if (!user) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP or email.");
   }
 
-  const storedOTP = await getOTPFromRedis(email);
+  await consumeOtp(email, otp, "verify");
 
-  let isValid = false;
-  if (storedOTP) {
-    isValid = isOTPValid(otp, storedOTP);
-  } else if (user.otp && user.otpExpiresAt && new Date(user.otpExpiresAt) > new Date()) {
-    isValid = isOTPValid(otp, user.otp);
-  } else {
-    throw new ApiError(httpStatus.BAD_REQUEST, "OTP has expired.");
+  if (user.status && user.status !== UserStatus.ACTIVE) {
+    throw new ApiError(httpStatus.FORBIDDEN, "Your account is not active.");
   }
 
-  if (!isValid) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP or email.");
-  }
+  await AuthRepository.verifyUser(user.id);
 
-  await Promise.all([
-    AuthRepository.verifyUser(user.id),
-    deleteOTPFromRedis(email),
-  ]);
+  const tokens = await startSession(user, meta);
 
-  const accessToken = jwtHelpers.generateToken(
-    { id: user.id, email: user.email, role: user.role },
-    config.jwt.jwt_secret as Secret,
-    config.jwt.expires_in as string
-  );
-
-  const refreshToken = jwtHelpers.generateToken(
-    { id: user.id, email: user.email, role: user.role },
-    config.jwt.refresh_token_secret as Secret,
-    config.jwt.refresh_token_expires_in as string
-  );
-
-const hashedToken = hashToken(refreshToken)
-const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-  await AuthRepository.createSession({
-    userId: user.id,
-    hashedToken,
-    expiresAt,
-    ipAddress: meta?.ip,
-    userAgent: meta?.userAgent,
-  });
-
-  await AuthRepository.createAuditLog({
+  await audit({
     userId: user.id,
     action: "USER_VERIFIED_AND_LOGGED_IN",
     ipAddress: meta?.ip,
     userAgent: meta?.userAgent,
   });
 
-  return { accessToken, refreshToken };
+  return tokens;
 };
 
-const refreshToken = async (
-  token: string,
-  meta?: { ip?: string; userAgent?: string }
-) => {
+const refreshToken = async (token: string, meta?: Meta) => {
   let decodedToken: any;
   try {
     decodedToken = jwtHelpers.verifyToken(
@@ -124,29 +104,40 @@ const refreshToken = async (
   const hashedToken = hashToken(token);
   const session = await AuthRepository.findSessionByHashedToken(hashedToken);
 
-  // ⚠️ REUSE DETECTION: Token is valid JWT but session not found in DB
-  // This means the token was already rotated and used previously (potential theft/replay attack)!
   if (!session) {
-    logger.warn(`Security Alert: Refresh token reuse detected for user ${decodedToken.id}`);
-    
-    // Nuclear option: Invalidate ALL active sessions for this user
-    await AuthRepository.deleteAllUserSessions(decodedToken.id);
+    // Not a live session. Was it one that was just rotated away?
+    const rotated = await AuthRepository.findSessionByPrevHashedToken(hashedToken);
 
-    await AuthRepository.createAuditLog({
-      userId: decodedToken.id,
-      action: "TOKEN_REUSE_DETECTED",
-      ipAddress: meta?.ip,
-      userAgent: meta?.userAgent,
-      details: "A revoked or rotated refresh token was used. All active sessions invalidated.",
-    });
+    if (rotated) {
+      const ageMs = Date.now() - (rotated.rotatedAt?.getTime() ?? 0);
 
-    throw new ApiError(
-      httpStatus.UNAUTHORIZED,
-      "Security alert: Token reuse detected. Please login again."
-    );
+      // Inside the grace window: a second tab or a retried request. Not an attack. Do not log anyone out;
+      // the client just needs to pick up the new cookie and try again.
+      if (ageMs <= ROTATION_GRACE_MS) {
+        throw new ApiError(httpStatus.UNAUTHORIZED, "Token was just refreshed. Retry with the new token.");
+      }
+
+      // Old token replayed well after rotation: real reuse (theft). Kill every session of this user.
+      logger.warn(`Security Alert: Refresh token reuse detected for user ${rotated.userId}`);
+      await AuthRepository.deleteAllUserSessions(rotated.userId);
+      await AuthRepository.bumpTokenVersion(rotated.userId);
+      await audit({
+        userId: rotated.userId,
+        action: "TOKEN_REUSE_DETECTED",
+        ipAddress: meta?.ip,
+        userAgent: meta?.userAgent,
+        details: "A rotated refresh token was replayed after the grace window. All active sessions invalidated.",
+      });
+      throw new ApiError(
+        httpStatus.UNAUTHORIZED,
+        "Security alert: Token reuse detected. Please login again."
+      );
+    }
+
+    // Logged out, password changed, expired and cleaned up, or never existed. Plain 401, no collateral damage.
+    throw new ApiError(httpStatus.UNAUTHORIZED, "Session not found. Please login again.");
   }
 
-  // Check session expiration
   if (session.expiresAt < new Date()) {
     await AuthRepository.deleteSession(session.id);
     throw new ApiError(httpStatus.UNAUTHORIZED, "Session expired. Please login again.");
@@ -154,40 +145,37 @@ const refreshToken = async (
 
   const { user } = session;
 
-  // Generate NEW Access Token AND NEW Refresh Token (Rotation)
-  const newAccessToken = jwtHelpers.generateToken(
-    { id: user.id, email: user.email, role: user.role },
-    config.jwt.jwt_secret as Secret,
-    config.jwt.expires_in as string
+  // A suspended or deleted account must not keep minting tokens.
+  if (user.status !== UserStatus.ACTIVE) {
+    await AuthRepository.deleteAllUserSessions(user.id);
+    await AuthRepository.bumpTokenVersion(user.id);
+    throw new ApiError(httpStatus.FORBIDDEN, "Your account is not active.");
+  }
+
+  // Role, email and tokenVersion come from the database row, not from the old token.
+  const { accessToken, refreshToken: newRefreshToken } = issueTokenPair(user, session.id);
+
+  // Compare-and-swap: of several concurrent requests with the same token, exactly one wins.
+  const result = await AuthRepository.rotateSession(
+    session.id,
+    hashedToken,
+    hashToken(newRefreshToken),
+    new Date(Date.now() + REFRESH_TOKEN_TTL_MS)
   );
 
-  const newRefreshToken = jwtHelpers.generateToken(
-    { id: user.id, email: user.email, role: user.role },
-    config.jwt.refresh_token_secret as Secret,
-    config.jwt.refresh_token_expires_in as string
-  );
+  if (result.count !== 1) {
+    throw new ApiError(httpStatus.UNAUTHORIZED, "Token was just refreshed. Retry with the new token.");
+  }
 
-  const newHashedToken = hashToken(newRefreshToken);
-  const newExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-
-  // Update session with new hashed token
-  await AuthRepository.updateSessionToken(session.id, newHashedToken, newExpiresAt);
-
-  return {
-    accessToken: newAccessToken,
-    refreshToken: newRefreshToken,
-  };
+  return { accessToken, refreshToken: newRefreshToken };
 };
 
-
-const loginUser = async (
-  email: string,
-  password: string,
-  meta?: { ip?: string; userAgent?: string }
-) => {
+const loginUser = async (email: string, password: string, meta?: Meta) => {
   const userData = await AuthRepository.findUserByEmail(email);
 
   if (!userData) {
+    // Spend the same time as a real check so response time does not reveal which emails exist.
+    if (password) await comparePassword(password, await getDummyHash()).catch(() => false);
     throw new ApiError(httpStatus.UNAUTHORIZED, "Invalid email or password.");
   }
 
@@ -195,14 +183,23 @@ const loginUser = async (
     throw new ApiError(403, "Your account has been deleted.");
   }
 
-  if (!password || !userData?.password) {
+  if (!password) {
     throw new ApiError(httpStatus.BAD_REQUEST, "Password is required");
+  }
+
+  if (!userData.password) {
+    // Account created with Google sign-in: there is no password to check.
+    await comparePassword(password, await getDummyHash()).catch(() => false);
+    throw new ApiError(
+      httpStatus.BAD_REQUEST,
+      "This account uses Google sign-in. Sign in with Google, or use Forgot password to set a password."
+    );
   }
 
   const isCorrectPassword = await comparePassword(password, userData.password);
 
-   if (!isCorrectPassword) {
-    await AuthRepository.createAuditLog({
+  if (!isCorrectPassword) {
+    await audit({
       userId: userData.id,
       action: "LOGIN_FAILED_INVALID_PASSWORD",
       ipAddress: meta?.ip,
@@ -212,14 +209,13 @@ const loginUser = async (
   }
 
   if (userData.isVerified === false) {
-    const randomOtp = generateSecureOTP();
-    await storeOTPInRedis(userData.email, randomOtp);
-
-    await emailQueue.add("send-otp", {
-      subject: "Verify Your Account",
-      to: userData.email,
-      html: otpEmail(randomOtp),
-    });
+    // issueOtp returns false when a code was sent very recently: do not mail again, answer the same way.
+    if ((await issueOtp(userData.email, "verify")) !== false) {
+      await emailQueue.add("send-otp", {
+        template: "verify-otp",
+        to: userData.email,
+      });
+    }
 
     return {
       data: { id: userData.id, email: userData.email, role: userData.role },
@@ -227,29 +223,9 @@ const loginUser = async (
     };
   }
 
-  const accessToken = jwtHelpers.generateToken(
-    { id: userData.id, email: userData.email, role: userData.role },
-    config.jwt.jwt_secret as Secret,
-    config.jwt.expires_in as string
-  );
+  const tokens = await startSession(userData, meta);
 
-  const refreshToken = jwtHelpers.generateToken(
-    { id: userData.id, email: userData.email, role: userData.role },
-    config.jwt.refresh_token_secret as Secret,
-    config.jwt.refresh_token_expires_in as string
-  );
-
-  const hashedToken = hashToken(refreshToken);
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-  await AuthRepository.createSession({
-    userId: userData.id,
-    hashedToken,
-    expiresAt,
-    ipAddress: meta?.ip,
-    userAgent: meta?.userAgent,
-  });
-
-  await AuthRepository.createAuditLog({
+  await audit({
     userId: userData.id,
     action: "LOGIN_SUCCESS",
     ipAddress: meta?.ip,
@@ -257,7 +233,7 @@ const loginUser = async (
   });
 
   return {
-    data: { accessToken, refreshToken },
+    data: { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken },
     message: "Login successful",
   };
 };
@@ -276,23 +252,19 @@ const getMyProfile = async (email: string) => {
   return userProfile;
 };
 
-const forgetPassword = async (email: string,meta?: { ip?: string; userAgent?: string }) => {
+const forgetPassword = async (email: string, meta?: Meta) => {
   const user = await AuthRepository.findUserByEmail(email);
 
   if (!user) return;
 
-  const randomOtp = generateSecureOTP();
-
-
-  await storeOTPInRedis(email, randomOtp);
-
+  // Throttled per email: if a code went out a moment ago, send nothing and answer exactly the same.
+  if ((await issueOtp(user.email, "reset")) === false) return;
 
   await emailQueue.add("send-reset-otp", {
-    subject: "Password Reset OTP",
+    template: "reset-otp",
     to: user.email,
-    html: otpEmail(randomOtp),
   });
-    await AuthRepository.createAuditLog({
+  await audit({
     userId: user.id,
     action: "PASSWORD_RESET_REQUESTED",
     ipAddress: meta?.ip,
@@ -310,22 +282,13 @@ const resetPassword = async (
     throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP or email.");
   }
 
-  const storedOTP = await getOTPFromRedis(payload.email);
-
-  if (!storedOTP) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "OTP has expired.");
-  }
-
-  if (!isOTPValid(payload.otp, storedOTP)) {
-    throw new ApiError(httpStatus.BAD_REQUEST, "Invalid OTP or email.");
-  }
+  await consumeOtp(payload.email, payload.otp, "reset");
 
   const hashedPassword = await hashPassword(payload.password);
 
   // Update password, delete OTP, and invalidate ALL active sessions
   await Promise.all([
     AuthRepository.updateUserPassword(user.id, hashedPassword),
-    deleteOTPFromRedis(payload.email),
     AuthRepository.deleteAllUserSessions(user.id),
   ]);
 
@@ -377,8 +340,10 @@ const logOutUser = async (
   if (refreshTokenString) {
     const hashedToken = hashToken(refreshTokenString);
     const session = await AuthRepository.findSessionByHashedToken(hashedToken);
-    if (session) {
+    // Only the session's owner may end it (a leaked refresh token string is not enough to log someone else out).
+    if (session && session.userId === userId) {
       await AuthRepository.deleteSession(session.id);
+      await revokeSessionAccess(session.id);
     }
   }
 
@@ -391,6 +356,7 @@ const logOutUser = async (
 };
 
 export const AuthServices = {
+  startSession,
   verifyUserByOTP,
   refreshToken,
   loginUser,

@@ -6,7 +6,8 @@ import sendResponse from "../../../shared/sendResponse";
 import { AuthServices } from "./auth.service";
 
 const getClientMeta = (req: Request) => ({
-  ip: req.ip || (req.headers["x-forwarded-for"] as string) || req.socket.remoteAddress,
+  // req.ip is the real client IP because `trust proxy` is set in app.ts. Never read X-Forwarded-For by hand.
+  ip: req.ip || req.socket.remoteAddress,
   userAgent: req.headers["user-agent"],
 });
 
