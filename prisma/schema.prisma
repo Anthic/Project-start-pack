@@ -51,6 +51,7 @@ enum OutboxStatus {
   PROCESSING
   SENT
   FAILED
+  ABANDONED
 }
 enum PaymentStatus {
   PENDING

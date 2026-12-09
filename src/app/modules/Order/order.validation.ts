@@ -88,7 +88,7 @@ const adminCustomerListQuerySchema = z.object({
 const adminEmailListQuerySchema = z.object({
   page: z.coerce.number().int().min(1).max(10000).optional().default(1),
   limit: z.coerce.number().int().min(1).max(100).optional().default(20),
-  status: z.enum(["PENDING", "PROCESSING", "SENT", "FAILED"]).optional(),
+  status: z.enum(["PENDING", "PROCESSING", "SENT", "FAILED", "ABANDONED"]).optional(),
 });
 
 const adminNoteBodySchema = z.object({

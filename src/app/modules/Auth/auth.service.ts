@@ -12,6 +12,7 @@ import { comparePassword, hashPassword } from "../../../utils/passwordHelpers";
 import { AuthRepository } from "./auth.repository";
 import { hashToken } from "../../../utils/tokenHelpers";
 import logger from "../../../utils/logger";
+import { forget } from "../../../utils/ttlCache";
 
 // ── HELPERS ───────────────────────────────────────────────────
 
@@ -530,6 +531,56 @@ const changePassword = async (
     userAgent: meta?.userAgent,
   });
 };
+const changeEmail = async (
+  userId: string,
+  payload: { currentPassword: string; newEmail: string },
+  meta?: { ip?: string; userAgent?: string }
+) => {
+  const user = await AuthRepository.findUserById(userId);
+
+  if (!user || !user.password) {
+    throw new ApiError(httpStatus.NOT_FOUND, "User not found.");
+  }
+
+  const isPasswordMatch = await comparePassword(payload.currentPassword, user.password);
+  if (!isPasswordMatch) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "Incorrect password.");
+  }
+
+  const newEmail = payload.newEmail.trim().toLowerCase();
+  if (newEmail === user.email.toLowerCase()) {
+    throw new ApiError(httpStatus.BAD_REQUEST, "That is already your email address.");
+  }
+
+  const taken = await AuthRepository.findUserByEmail(newEmail);
+  if (taken && taken.id !== user.id) {
+    throw new ApiError(httpStatus.CONFLICT, "That email address is already in use.");
+  }
+
+  try {
+    await AuthRepository.updateUserEmail(user.id, newEmail);
+  } catch (error) {
+    // Two people claiming the same address at once: the unique index decides.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      throw new ApiError(httpStatus.CONFLICT, "That email address is already in use.");
+    }
+    throw error;
+  }
+
+  // The old address must stop working everywhere, so every session is revoked and the
+  // short-lived auth cache for the old address is dropped.
+  await AuthRepository.deleteAllUserSessions(user.id);
+  forget(`auth:${user.email}`);
+
+  await AuthRepository.createAuditLog({
+    userId: user.id,
+    action: "EMAIL_CHANGED",
+    ipAddress: meta?.ip,
+    userAgent: meta?.userAgent,
+    details: `Sign-in email changed from ${user.email} to ${newEmail}. All sessions revoked.`,
+  });
+};
+
 // Signing out must work even when the short-lived access token has already run out, otherwise the
 // refresh cookie would survive and the next page load would quietly sign the person back in. So
 // the session is found from the refresh token itself.
@@ -557,6 +608,7 @@ export const AuthServices = {
   loginUser,
   registerCustomer,
   logOutUser,
+  changeEmail,
   getMyProfile,
   updateMyProfile,
   forgetPassword,

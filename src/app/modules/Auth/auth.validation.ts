@@ -65,6 +65,22 @@ const changePasswordValidationSchema = z.object({
   }),
 });
 
+// Changing the sign-in email asks for the current password again, so a borrowed session cannot
+// take the account over.
+const changeEmailValidationSchema = z.object({
+  body: z.object({
+    currentPassword: z
+      .string({ required_error: "Current password is required" })
+      .min(1, "Current password is required"),
+    newEmail: z
+      .string({ required_error: "New email is required" })
+      .trim()
+      .toLowerCase()
+      .max(254)
+      .email("Please provide a valid email address"),
+  }),
+});
+
 // Customer account created at checkout. The only rule on the password is its length.
 const optionalText = (max: number) =>
   z
@@ -137,4 +153,5 @@ export const authValidation = {
   verifyOTPValidationSchema,
   resetPasswordValidationSchema,
   changePasswordValidationSchema,
+  changeEmailValidationSchema,
 };

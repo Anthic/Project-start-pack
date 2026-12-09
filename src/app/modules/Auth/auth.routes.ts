@@ -51,9 +51,19 @@ router.post(
 // 5. Change Password (Authenticated User)
 router.post(
   "/change-password",
+  loginLimiter,
   auth(UserRole.ADMIN, UserRole.USER),
   validateRequest(authValidation.changePasswordValidationSchema),
   AuthController.changePassword
+);
+
+// 5b. Change sign-in email (Admin only, asks for the current password, rate limited)
+router.post(
+  "/change-email",
+  loginLimiter,
+  auth(UserRole.ADMIN),
+  validateRequest(authValidation.changeEmailValidationSchema),
+  AuthController.changeEmail
 );
 
 // 6. Refresh Token (Rotates both Access & Refresh Tokens)

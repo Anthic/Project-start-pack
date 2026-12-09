@@ -19,11 +19,14 @@ export const initiateSuperAdmin = async () => {
     isVerified: true,
   };
 
-  const existingSuperAdmin = await prisma.user.findUnique({
-    where: { email: payload.email },
+  // An admin can change their own email in the dashboard. If any admin already exists the seed is
+  // done, otherwise a restart would create a second admin from the old env email.
+  const existingAdmin = await prisma.user.findFirst({
+    where: { OR: [{ role: UserRole.ADMIN }, { email: { equals: payload.email, mode: "insensitive" } }] },
+    select: { id: true },
   });
 
-  if (existingSuperAdmin) {
+  if (existingAdmin) {
     return;
   }
 

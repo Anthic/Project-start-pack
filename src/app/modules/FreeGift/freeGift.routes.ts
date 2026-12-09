@@ -18,6 +18,7 @@ router.post(
 
 // Admin only.
 router.get("/admin", auth(UserRole.ADMIN), FreeGiftController.getAdminList);
+router.get("/admin/export", auth(UserRole.ADMIN), FreeGiftController.exportCsv);
 router.get("/admin/summary", auth(UserRole.ADMIN), FreeGiftController.getSummary);
 router.post(
   "/admin/send",

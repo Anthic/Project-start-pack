@@ -27,6 +27,15 @@ const getAdminList = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const exportCsv = catchAsync(async (req: Request, res: Response) => {
+  const { status } = FreeGiftValidation.adminListQuerySchema.pick({ status: true }).parse(req.query);
+  const csv = await FreeGiftService.exportCsv(status);
+  res.setHeader("Content-Type", "text/csv; charset=utf-8");
+  res.setHeader("Content-Disposition", 'attachment; filename="galexis-free-gifts.csv"');
+  res.setHeader("Cache-Control", "no-store");
+  res.status(httpStatus.OK).send(csv);
+});
+
 const getSummary = catchAsync(async (_req: Request, res: Response) => {
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -57,4 +66,4 @@ const sendMany = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-export const FreeGiftController = { signup, getAdminList, getSummary, sendOne, sendMany };
+export const FreeGiftController = { signup, exportCsv, getAdminList, getSummary, sendOne, sendMany };

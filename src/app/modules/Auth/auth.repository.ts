@@ -112,6 +112,13 @@ const verifyUser = (userId: string) => {
   });
 };
 
+const updateUserEmail = (userId: string, email: string) => {
+  return prisma.user.update({
+    where: { id: userId },
+    data: { email },
+  });
+};
+
 const updateUserPassword = (userId: string, hashedPassword: string) => {
   return prisma.user.update({
     where: { id: userId },
@@ -178,6 +185,7 @@ const createAuditLog = async (data: {
 export const AuthRepository = {
   // User
   findUserByEmail,
+  updateUserEmail,
   findUserById,
   findUserProfileByEmail,
   createCustomer,

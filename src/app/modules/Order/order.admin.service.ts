@@ -1,6 +1,7 @@
 import { OrderEventType, OrderStatus, OutboxStatus, Prisma, UserRole, UserStatus } from "@prisma/client";
 import httpStatus from "http-status";
 import ApiError from "../../../errors/ApiErrors";
+import { csvCell } from "../../../utils/csv";
 import prisma from "../../../shared/prisma";
 import logger from "../../../utils/logger";
 import { roundMoney } from "../../../utils/money";
@@ -452,7 +453,7 @@ const getEmails = async (
     prisma.outboxEvent.groupBy({ by: ["status"], _count: { _all: true } }),
   ]);
 
-  const counts: Record<string, number> = { PENDING: 0, PROCESSING: 0, SENT: 0, FAILED: 0 };
+  const counts: Record<string, number> = { PENDING: 0, PROCESSING: 0, SENT: 0, FAILED: 0, ABANDONED: 0 };
   for (const g of groups) counts[g.status] = g._count._all;
 
   const text = (v: unknown) => (typeof v === "string" ? v : null);
@@ -491,6 +492,20 @@ const retryEmail = async (id: string) => {
     where: { id },
     data: { status: OutboxStatus.PENDING, attempts: 0, nextRetryAt: new Date(), lockedAt: null },
   });
+  return { id };
+};
+
+/** Stops retrying a failed email and clears its alert. The row stays, so the history is kept. */
+const abandonEmail = async (id: string) => {
+  const result = await prisma.outboxEvent.updateMany({
+    where: { id, status: { in: [OutboxStatus.FAILED, OutboxStatus.PENDING] } },
+    data: { status: OutboxStatus.ABANDONED, lockedAt: null },
+  });
+  if (result.count === 0) {
+    const event = await prisma.outboxEvent.findUnique({ where: { id }, select: { status: true } });
+    if (!event) throw new ApiError(httpStatus.NOT_FOUND, "Email not found");
+    throw new ApiError(httpStatus.BAD_REQUEST, "Only a failed or waiting email can be dismissed");
+  }
   return { id };
 };
 
@@ -630,11 +645,6 @@ const getCustomers = async (
   };
 };
 
-const csvCell = (value: string) => {
-  // A cell that starts with = + - or @ can run as a formula when opened in a spreadsheet.
-  const safe = /^[=+\-@]/.test(value) ? `'${value}` : value;
-  return `"${safe.replace(/"/g, '""')}"`;
-};
 
 /** Every customer as CSV, for the client's mailing tool. */
 const exportCustomersCsv = async () => {
@@ -663,6 +673,7 @@ const exportCustomersCsv = async () => {
 export const OrderAdminService = {
   getCustomers,
   exportCustomersCsv,
+  abandonEmail,
   getEmails,
   retryEmail,
   getOverview,

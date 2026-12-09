@@ -60,6 +60,7 @@ router.get("/admin/reports/sales", auth(UserRole.ADMIN), OrderAdminController.ge
 router.get("/admin/reports/sales.csv", auth(UserRole.ADMIN), OrderAdminController.exportSalesReport);
 router.get("/admin/emails", auth(UserRole.ADMIN), OrderAdminController.getEmails);
 router.post("/admin/emails/:id/retry", auth(UserRole.ADMIN), OrderAdminController.retryEmail);
+router.post("/admin/emails/:id/dismiss", auth(UserRole.ADMIN), OrderAdminController.abandonEmail);
 router.get("/admin/overview", auth(UserRole.ADMIN), OrderAdminController.getOverview);
 router.get("/admin", auth(UserRole.ADMIN), OrderAdminController.getOrders);
 router.post("/admin/fulfill-bulk", auth(UserRole.ADMIN), OrderAdminController.markLinksSentBulk);

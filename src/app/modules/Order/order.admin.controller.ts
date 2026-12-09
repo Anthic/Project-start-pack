@@ -81,6 +81,16 @@ const retryEmail = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const abandonEmail = catchAsync(async (req: Request, res: Response) => {
+  await OrderAdminService.abandonEmail(req.params.id);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Email dismissed",
+    data: null,
+  });
+});
+
 const exportCustomers = catchAsync(async (_req: Request, res: Response) => {
   const csv = await OrderAdminService.exportCustomersCsv();
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
@@ -210,6 +220,7 @@ export const OrderAdminController = {
   getCustomers,
   getEmails,
   retryEmail,
+  abandonEmail,
   exportCustomers,
   getOverview,
   getOrders,

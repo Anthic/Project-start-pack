@@ -29,6 +29,7 @@ export default {
     smtp_secure: env.SMTP_SECURE ? env.SMTP_SECURE === "true" : Number(env.SMTP_PORT) === 465,
     from_name: env.APP_NAME,
     order_copy_email: env.ORDER_COPY_EMAIL,
+    reply_to: env.MAIL_REPLY_TO || undefined,
   },
   stripe: {
     stripe_secret_key: process.env.STRIPE_SECRET_KEY,

@@ -173,6 +173,20 @@ const changePassword = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const changeEmail = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user?.id;
+  const meta = getClientMeta(req);
+
+  await AuthServices.changeEmail(userId, req.body, meta);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Email changed successfully. Please login again.",
+    data: null,
+  });
+});
+
 const logOutUser = catchAsync(async (req: Request, res: Response) => {
   const refreshToken =
     req.cookies?.token || (req.headers["x-refresh-token"] as string);
@@ -204,5 +218,6 @@ export const AuthController = {
   forgetPassword,
   resetPassword,
   changePassword,
+  changeEmail,
   logOutUser,
 };

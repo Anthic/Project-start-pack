@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import prisma from "../../../shared/prisma";
 import ApiError from "../../../errors/ApiErrors";
 import logger from "../../../utils/logger";
+import { csvCell } from "../../../utils/csv";
 import { sendMail } from "../../../emails/sendMail";
 import {
   freeGiftSubject,
@@ -31,15 +32,52 @@ interface ISignup {
  * An existing row is left as it is, so signing up again never resets "sent".
  */
 const signup = async (input: ISignup) => {
-  await prisma.freeGiftSignup.upsert({
-    where: { email: input.email },
-    create: input,
-    update: {},
-  });
+  // The sign-up page says people agree to the mailing list, so they join it in the same step.
+  // Both writes are idempotent, and an existing subscriber keeps their current details.
+  await prisma.$transaction([
+    prisma.freeGiftSignup.upsert({
+      where: { email: input.email },
+      create: input,
+      update: {},
+    }),
+    prisma.mailingListSubscriber.upsert({
+      where: { email: input.email },
+      create: { email: input.email, firstName: input.firstName, lastName: input.lastName, source: "free-gift" },
+      update: {},
+    }),
+  ]);
 };
 
 const statusCondition = (status: "all" | "pending" | "sent"): Prisma.FreeGiftSignupWhereInput =>
   status === "pending" ? { sentAt: null } : status === "sent" ? { sentAt: { not: null } } : {};
+
+const EXPORT_LIMIT = 50000;
+
+/** Everyone on the list (or just those waiting / already sent) as CSV. */
+const exportCsv = async (status: "all" | "pending" | "sent") => {
+  const rows = await prisma.freeGiftSignup.findMany({
+    where: statusCondition(status),
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    take: EXPORT_LIMIT,
+    select: { email: true, firstName: true, lastName: true, createdAt: true, sentAt: true, sentByEmail: true },
+  });
+  const lines = [["Email", "First name", "Last name", "Signed up", "Gift sent", "Sent by"].map(csvCell).join(",")];
+  for (const r of rows) {
+    lines.push(
+      [
+        r.email,
+        r.firstName,
+        r.lastName,
+        r.createdAt.toISOString(),
+        r.sentAt ? r.sentAt.toISOString() : "",
+        r.sentByEmail ?? "",
+      ]
+        .map(csvCell)
+        .join(",")
+    );
+  }
+  return "\uFEFF" + lines.join("\r\n") + "\r\n";
+};
 
 const getAdminList = async (
   filter: { status: "all" | "pending" | "sent"; searchTerm?: string },
@@ -174,4 +212,4 @@ const sendSingle = async (id: string, adminEmail: string) => {
   return result;
 };
 
-export const FreeGiftService = { signup, getAdminList, getSummary, sendSingle, sendMany };
+export const FreeGiftService = { signup, exportCsv, getAdminList, getSummary, sendSingle, sendMany };

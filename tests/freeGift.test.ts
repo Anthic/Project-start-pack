@@ -15,6 +15,8 @@ vi.mock("../src/shared/prisma", () => ({
       findMany: vi.fn(),
       count: vi.fn(),
     },
+    mailingListSubscriber: { upsert: vi.fn() },
+    $transaction: vi.fn(async (ops: unknown[]) => Promise.all(ops)),
   },
 }));
 vi.mock("../src/emails/sendMail", () => ({ sendMail: vi.fn() }));
@@ -54,6 +56,30 @@ describe("free gift service", () => {
     db.upsert.mockResolvedValue({});
     await FreeGiftService.signup({ firstName: "A", lastName: "B", email: "a@b.com" });
     expect(db.upsert).toHaveBeenCalledWith(expect.objectContaining({ where: { email: "a@b.com" }, update: {} }));
+  });
+
+  it("also adds the person to the mailing list without overwriting an existing subscriber", async () => {
+    const list = (prisma as unknown as { mailingListSubscriber: { upsert: ReturnType<typeof vi.fn> } }).mailingListSubscriber;
+    db.upsert.mockResolvedValue({});
+    await FreeGiftService.signup({ firstName: "A", lastName: "B", email: "a@b.com" });
+    expect(list.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { email: "a@b.com" },
+        update: {},
+        create: expect.objectContaining({ email: "a@b.com", source: "free-gift" }),
+      })
+    );
+  });
+
+  it("exports a CSV with a header, defusing spreadsheet formulas", async () => {
+    db.findMany.mockResolvedValue([
+      { email: "a@b.com", firstName: "=cmd", lastName: 'O"Neil', createdAt: new Date("2026-12-01T00:00:00Z"), sentAt: null, sentByEmail: null },
+    ]);
+    const csv = await FreeGiftService.exportCsv("all");
+    const [header, row] = csv.replace("\uFEFF", "").trim().split("\r\n");
+    expect(header).toBe('"Email","First name","Last name","Signed up","Gift sent","Sent by"');
+    expect(row).toContain("\"'=cmd\"");
+    expect(row).toContain('"O""Neil"');
   });
 
   it("marks a person as sent only after the email went out", async () => {

@@ -23,6 +23,7 @@ vi.mock("../src/app/modules/Auth/auth.service", () => ({
     forgetPassword: vi.fn(),
     resetPassword: vi.fn(),
     changePassword: vi.fn(),
+    changeEmail: vi.fn(),
     logOutUser: vi.fn(),
   },
 }));
@@ -297,6 +298,60 @@ describe("Auth Routes Integration Tests", () => {
       expect(AuthServices.changePassword).toHaveBeenCalledWith(
         "user-123",
         { oldPassword: "oldPassword123", newPassword: "newPassword123" },
+        expect.any(Object)
+      );
+    });
+  });
+
+  // ── 7b. POST /api/v1/auth/change-email ──────────────────────────────────────
+  describe("POST /api/v1/auth/change-email", () => {
+    const asRole = (role: "ADMIN" | "USER") => {
+      vi.mocked(jwtHelpers.verifyToken).mockReturnValue({ id: "u1", email: `${role}@example.com`, role } as any);
+      vi.mocked(prisma.user.findUnique).mockResolvedValue({
+        id: "u1",
+        email: `${role}@example.com`,
+        role,
+        status: "ACTIVE",
+      } as any);
+    };
+
+    it("returns 401 without a token", async () => {
+      const res = await request(app)
+        .post("/api/v1/auth/change-email")
+        .send({ currentPassword: "pw", newEmail: "new@shop.com" });
+      expect(res.status).toBe(401);
+    });
+
+    it("returns 403 for a customer account", async () => {
+      asRole("USER");
+      const res = await request(app)
+        .post("/api/v1/auth/change-email")
+        .set("Authorization", "Bearer t")
+        .send({ currentPassword: "pw", newEmail: "new@shop.com" });
+      expect(res.status).toBe(403);
+      expect(AuthServices.changeEmail).not.toHaveBeenCalled();
+    });
+
+    it("returns 400 for an invalid email", async () => {
+      asRole("ADMIN");
+      const res = await request(app)
+        .post("/api/v1/auth/change-email")
+        .set("Authorization", "Bearer t")
+        .send({ currentPassword: "pw", newEmail: "not-an-email" });
+      expect(res.status).toBe(400);
+    });
+
+    it("returns 200 for an admin and passes a lowercase email", async () => {
+      asRole("ADMIN");
+      vi.mocked(AuthServices.changeEmail).mockResolvedValue(undefined);
+      const res = await request(app)
+        .post("/api/v1/auth/change-email")
+        .set("Authorization", "Bearer t")
+        .send({ currentPassword: "pw", newEmail: "New@Shop.com" });
+      expect(res.status).toBe(200);
+      expect(AuthServices.changeEmail).toHaveBeenCalledWith(
+        "u1",
+        { currentPassword: "pw", newEmail: "new@shop.com" },
         expect.any(Object)
       );
     });

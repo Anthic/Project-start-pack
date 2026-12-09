@@ -54,6 +54,7 @@ const emailSender = async (
     from: `"${fromName}" <${user}>`,
     to: email,
     ...(options.bcc ? { bcc: options.bcc } : {}),
+    ...(config.emailSender.reply_to ? { replyTo: config.emailSender.reply_to } : {}),
     ...(options.text ? { text: options.text } : {}),
     ...(options.attachments?.length ? { attachments: options.attachments } : {}),
     subject,
